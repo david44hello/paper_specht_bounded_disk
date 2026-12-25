@@ -1,0 +1,19 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "definition_names": [],
+  "theorem_names": [
+    "SpechtDisk.thm_1_1_bochner_disk",
+    "SpechtDisk.cor_1_2_hermite",
+    "SpechtDisk.cor_1_2_hermite_quadrinomial",
+    "SpechtDisk.cor_1_2_laguerre",
+    "SpechtDisk.cor_1_2_jacobi",
+    "SpechtDisk.thm_1_4_hermite_local",
+    "SpechtDisk.cor_1_5_real_zero"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

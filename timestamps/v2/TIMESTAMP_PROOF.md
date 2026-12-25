@@ -9,7 +9,7 @@ Only 32-byte SHA-256 hashes left the author's workstation to obtain these proofs
 - **Proof Package Generated:** `2026-12-25 20:20:27 UTC`
 - **Manifest (`SHA256SUMS.txt`) SHA-256:** `dae14f793e76892654b399434056f00708c1b27970f49f6f188728cdde41dc0f`
 - **RFC 3161 Trusted Timestamp (Instant UTC):** **VERIFIED — 2026-12-25 20:20:21 UTC** (signed by DigiCert, serial `0x2DAB0635EFBF16980A9FA52ECA23804C`; verified locally with OpenSSL against system CA root bundle)
-- **OpenTimestamps (Bitcoin Blockchain):** **Pending Bitcoin confirmation — submitted 2026-12-25 20:20 UTC** (4 public Bitcoin calendar(s) committed; Bitcoin block inclusion typically completes in 1–2 hours; not yet Bitcoin-confirmed)
+- **OpenTimestamps (Bitcoin Blockchain):** **Confirmed in Bitcoin block #981597 at 2026-12-25 20:43:43 UTC** (block hash `00000000000000000001ae76f57a7e2634360a8aca0098bfa9b447109a3af21b`; cryptographically verified merkle root)
 
 ## Certified Files & Exact SHA-256 Fingerprints
 | File | Size (bytes) | SHA-256 |
@@ -21,8 +21,8 @@ Only 32-byte SHA-256 hashes left the author's workstation to obtain these proofs
 ## Cryptographic Proof Files in This Folder
 - **RFC 3161 (`.tsr`):** `SHA256SUMS.txt.tsr` certifies `SHA256SUMS.txt` (SHA-256 `dae14f793e76892654b399434056f00708c1b27970f49f6f188728cdde41dc0f`) at **`2026-12-25 20:20:21 UTC`** via DigiCert (`http://timestamp.digicert.com`), status: **VERIFIED**.
 - **RFC 3161 (`.tsr`):** `specht_bounded_disk_v2.pdf.tsr` certifies `specht_bounded_disk_v2.pdf` (SHA-256 `6b8c83fcded4f8f6544d26e0e79035af362db7d20650475851ed1cecf6105383`) at **`2026-12-25 20:20:21 UTC`** via DigiCert (`http://timestamp.digicert.com`), status: **VERIFIED**.
-- **OpenTimestamps (`.ots`):** `SHA256SUMS.txt.ots` certifies `SHA256SUMS.txt` (SHA-256 `dae14f793e76892654b399434056f00708c1b27970f49f6f188728cdde41dc0f`) — **Pending Bitcoin confirmation — submitted 2026-12-25 20:20 UTC** (calendars: `https://alice.btc.calendar.opentimestamps.org`, `https://bob.btc.calendar.opentimestamps.org`, `https://btc.calendar.catallaxy.com`, `https://finney.calendar.eternitywall.com`).
-- **OpenTimestamps (`.ots`):** `specht_bounded_disk_v2.pdf.ots` certifies `specht_bounded_disk_v2.pdf` (SHA-256 `6b8c83fcded4f8f6544d26e0e79035af362db7d20650475851ed1cecf6105383`) — **Pending Bitcoin confirmation — submitted 2026-12-25 20:20 UTC** (calendars: `https://alice.btc.calendar.opentimestamps.org`, `https://bob.btc.calendar.opentimestamps.org`, `https://btc.calendar.catallaxy.com`, `https://finney.calendar.eternitywall.com`).
+- **OpenTimestamps (`.ots`):** `SHA256SUMS.txt.ots` certifies `SHA256SUMS.txt` (SHA-256 `dae14f793e76892654b399434056f00708c1b27970f49f6f188728cdde41dc0f`) — **Confirmed in Bitcoin block #981597 at `2026-12-25 20:43:43 UTC`** (block `00000000000000000001ae76f57a7e2634360a8aca0098bfa9b447109a3af21b`).
+- **OpenTimestamps (`.ots`):** `specht_bounded_disk_v2.pdf.ots` certifies `specht_bounded_disk_v2.pdf` (SHA-256 `6b8c83fcded4f8f6544d26e0e79035af362db7d20650475851ed1cecf6105383`) — **Confirmed in Bitcoin block #981597 at `2026-12-25 20:43:43 UTC`** (block `00000000000000000001ae76f57a7e2634360a8aca0098bfa9b447109a3af21b`).
 
 ## Public Links & Third-Party Web Archives
 - **Zenodo:** https://doi.org/10.5281/zenodo.25639620

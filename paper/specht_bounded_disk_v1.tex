@@ -1,0 +1,632 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={Specht's (1965) Zero-Location Problem Solved for Hermite and Laguerre Polynomials},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\re}{Re}
+\DeclareMathOperator{\im}{Im}
+\DeclareMathOperator{\lc}{lc}
+\DeclareMathOperator{\dist}{dist}
+
+\title[Bounded-disk zero theorems for classical orthogonal expansions]{Specht's (1965) Zero-Location Problem Solved for Hermite and Laguerre Polynomials}
+\author{Dave Goel}
+\subjclass[2020]{Primary 30C15; Secondary 33C45, 26C10}
+\keywords{Landau--Fej\'er--Montel problem, Specht's problem, Hermite polynomials, Laguerre polynomials, Jacobi polynomials, Bochner differential operator, zeros of polynomials}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25627841}{December 25, 2026, 11:50 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/RNDMK.BTBCT}{mathpreprints.org/RNDMK.BTBCT}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We resolve Wilhelm Specht's 1965 general $(r,s)$ zero-location problem for Hermite and Laguerre polynomial expansions, establishing a uniform bounded disk for arbitrary fixed sparsity $s \ge 1$ and arbitrary complex coefficients that complements all prior single-term strip bounds. Specifically, let $\{e_\ell\}_{\ell \ge 0}$ be any sequence of real polynomials with $\deg e_\ell = \ell$ satisfying a second-order Sturm--Liouville differential equation $T e_\ell = -\lambda_\ell e_\ell$, where $T = A(z)\frac{d^2}{dz^2} + B_1(z)\frac{d}{dz}$ has real polynomial coefficients, $A(x) > 0$ on some nonempty real interval, and the eigenvalues $0 \le \lambda_0 < \lambda_1 < \dots \to \infty$ have a uniform positive spectral gap $\inf_\ell (\lambda_{\ell+1} - \lambda_\ell) > 0$. We prove, without computing individual polynomial asymptotics, that for fixed $D \ge 1$, $B \ge 0$, and $s \ge 0$, there exists a finite radius $R$ such that every monic polynomial $p$ of degree $1 \le r \le D$ with all roots in $|z| \le B$, perturbed by at most $s$ higher basis polynomials with arbitrary complex coefficients, retains at least $r$ zeros in $|z| < R$ counted with multiplicity. This settles the $(r,s)$ bounded-disk problem for Hermite polynomials $H_\ell$ and generalized Laguerre polynomials $L_\ell^{(\alpha)}$ ($\alpha > -1$) for all $r, s \ge 1$, explains conceptually why these bases escape Schmeisser's 1972 $s=2$ counterexample for general real-rooted systems, and provides a new unified, asymptotics-free proof of Schmeisser's 1967/1972 bounded-disk theorem for Jacobi polynomials $P_\ell^{(\alpha,\beta)}$ ($\alpha,\beta > -1$). For sparse Hermite perturbations, we also establish a real-center localization theorem: if $p$ has at least $j$ zeros in $|z - x| \le R_0$ ($x \in \mathbb{R}$), then $p(z) + \sum_{a=1}^t c_a H_{n_a}(z)$ ($t \le s$) retains at least $j$ zeros in $|z - x| < R_1$ for every $R_1 > R_0$ once $n_1$ is sufficiently large, uniformly over fixed $(D,B,s,x,R_0,R_1)$.\footnotemark[2]
+\end{abstract}
+
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/RNDMK.BTBCT}{mathpreprints.org/RNDMK.BTBCT} and \href{https://github.com/david44hello/paper_specht_bounded_disk/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-11-25} --- Supplement to~\cite{Goel2026}: \href{https://doi.org/10.5281/zenodo.24547213}{doi:10.5281/zenodo.24547213}
+\item \textbf{2026-12-25, 11:50 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25627841}{doi:10.5281/zenodo.25627841} (latest \href{https://doi.org/10.5281/zenodo.25627840}{25627840}) \textperiodcentered{} \href{https://github.com/david44hello/paper_specht_bounded_disk/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{Lean formalization forthcoming.}
+\setcounter{footnote}{2}
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+The classical Landau--Fej\'er--Montel theorem~\cite{Landau1906,Fejer1908,Montel1923,Biernacki1927,Marden1948,RahmanSchmeisser2002} states that if the first $r+1$ Taylor coefficients of a polynomial
+\[
+F(z) = a_0 + a_1 z + \dots + a_r z^r + \sum_{a=1}^t c_a z^{n_a}
+\qquad (a_r \neq 0,\; r < n_1 < \dots < n_t,\; t \le s)
+\]
+are fixed and at most $s$ higher monomials with arbitrary complex coefficients $c_a \in \mathbb{C}$ are added, then $F$ has at least $r$ zeros (counted with multiplicity) in a bounded disk $|z| < R$ whose radius depends only on $a_0,\dots,a_r$ and $s$, and not on the exponents $n_a$ or coefficients $c_a$.
+
+Tur\'an~\cite{Turan1952} initiated the analogous theory for polynomials expanded in orthogonal polynomial bases rather than monomials. Makai and Tur\'an~\cite{MakaiTuran1963} showed that every Hermite trinomial $1 + H_1(z) + c H_n(z)$ ($n \ge 2$, $c \in \mathbb{C}$) has a zero in a fixed horizontal strip $|\im z| \le A$. In 1965, Wilhelm Specht posed the general $(r,s)$ problem for orthogonal polynomial systems (as reported in Schmeisser~\cite{Schmeisser1967,Schmeisser1972}): when a fixed low-degree polynomial of degree $r$ is perturbed by $s$ higher basis polynomials with arbitrary complex coefficients, must at least $r$ zeros stay inside a horizontal strip, or even a bounded disk, independent of the added degrees and coefficients?
+
+Subsequent work revealed a sharp contrast between weakly growing polynomial systems and non-SW bases such as Hermite and Laguerre (summarized alongside our results in Table~\ref{tab:comparison}):
+
+\begin{table}[t]
+\centering
+\caption{Prior results on the $(r,s)$ Landau--Fej\'er--Montel problem for orthogonal polynomial expansions compared with the theorems proved in this paper.}
+\label{tab:comparison}
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Polynomial basis & Parameters $(r,s)$ & Region for $\ge r$ zeros & Reference \\
+\midrule
+Monomials $\{z^n\}$ & All $r \ge 1,\; s \ge 1$ & Bounded disk & Landau, Fej\'er, Montel~\cite{Landau1906,Fejer1908,Montel1923} \\
+SW-systems (incl.\ Jacobi) & All $r \ge 1,\; s \ge 1$ & Bounded disk & Schmeisser~\cite{Schmeisser1967}, \cite[Satz~C]{Schmeisser1972} \\
+General real-rooted basis & $s = 2$ & \emph{Counterexample (strip fails)} & Schmeisser~\cite[\S4, p.~468]{Schmeisser1972} \\
+Hermite $H_n$ ($p=1+2z$) & $(1,1)$ & Strip $|\im z| \le 0.5289\ldots$ & Makai--Tur\'an~\cite{MakaiTuran1963}, Schmeisser~\cite{Schmeisser1971} \\
+Hermite $H_n$, Laguerre $L_n^{(\alpha)}$ & $(r,1)$, all $r \ge 1$ & Decaying strip-like region & Schmeisser~\cite[Satz~3--4]{Schmeisser1972} \\
+Hermite $H_n$ ($p=1+2z$) & $(1,2)$ & Sharp strip $|\im z| \le 0.9036\ldots$ & Prior work~\cite{Goel2026} \\
+\midrule
+\textbf{Hermite $H_n$, Laguerre $L_n^{(\alpha)}$} & \textbf{All $r \ge 1,\; s \ge 1$} & \textbf{Uniform bounded disk} & \textbf{Theorem~\ref{thm:bochner-disk} \& Corollary~\ref{cor:classical}} \\
+\textbf{Jacobi $P_n^{(\alpha,\beta)}$} & \textbf{All $r \ge 1,\; s \ge 1$} & \textbf{Uniform bounded disk} & \textbf{Unified proof (Corollary~\ref{cor:classical})} \\
+\textbf{Hermite $H_n$ (local)} & \textbf{All $1 \le j \le r,\; s \ge 1$} & \textbf{Disk $|z - x| < R_1$ ($x \in \mathbb{R}$)} & \textbf{Theorem~\ref{thm:hermite-local} ($n_1$ large)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item \emph{Weakly growing (SW) systems and Jacobi polynomials.} In his 1967 dissertation~\cite[pp.~27--35]{Schmeisser1967} (restated as Satz~C in~\cite[pp.~459--460]{Schmeisser1972}), Schmeisser proved the full $(r,s)$ bounded-disk theorem for every \emph{weakly growing polynomial system} (\emph{SW-System}), defined by
+\[
+\limsup_{n \to \infty} \left|\frac{u_n(z)}{\lc(u_n)}\right|^{1/n} < \infty \qquad \text{for every } z \in \mathbb{C}.
+\]
+Because all zeros of the Jacobi polynomials $P_n^{(\alpha,\beta)}$ ($\alpha,\beta > -1$) lie in $(-1,1)$~\cite{Szego1975}, one has $|P_n^{(\alpha,\beta)}(z)/\lc(P_n^{(\alpha,\beta)})|^{1/n} \le |z| + 1$, so Jacobi polynomials form an SW-system. Thus the $(r,s)$ bounded-disk theorem for Jacobi polynomials was already settled by Schmeisser~\cite{Schmeisser1967,Schmeisser1972}.
+
+\item \emph{Hermite and Laguerre polynomials: $s = 1$ strip bounds and the $s = 2$ barrier.} As Schmeisser~\cite[p.~460]{Schmeisser1972} explicitly noted, neither Hermite nor Laguerre polynomials form an SW-system: evaluating at $z = 0$ gives $|H_{2k}(0)/\lc(H_{2k})|^{1/(2k)} = ((2k)!/(4^k k!))^{1/(2k)} \sim \sqrt{k/e} \to \infty$ and $|L_n^{(\alpha)}(0)/\lc(L_n^{(\alpha)})|^{1/n} = (\Gamma(n+\alpha+1)/\Gamma(\alpha+1))^{1/n} \sim n/e \to \infty$. For these bases, previous general-degree results treated only a \emph{single} added term ($s = 1$) and yielded unbounded strip-like domains rather than bounded disks: Schmeisser~\cite{Schmeisser1971} determined the sharp trinomial strip half-width $K = 0.52891952\ldots$ for $(r,s) = (1,1)$ Hermite expansions with low part $1 + 2z$, and in~\cite[Satz~3 and Satz~4, p.~464]{Schmeisser1972} extended the Makai--Tur\'an method to $(r,1)$ expansions for Laguerre and Hermite polynomials, locating at least $r$ zeros in decaying strip-like regions ($|\im z| \le R \rho^{-(\re z)/(2r)}$ for $\re z \ge 0$ and $|z| \le R$ for $\re z < 0$ for Laguerre; $|\im z| \le R \rho^{-(\re z)^2/(2r)}$ for Hermite, for any $1 \le \rho < e$).
+
+\item \emph{Tur\'an's $(1,2)$ problem and Schmeisser's $s = 2$ counterexample.} For $s = 2$, Tur\'an~\cite[Problem~4.6]{Hayman1967} (recorded with \emph{``No progress''} in~\cite[Update~4.6]{HaymanLingham2019}) asked whether Hermite quadrinomials $1 + 2z + a H_n(z) + b H_m(z)$ ($2 \le n < m$) always have a zero in a fixed horizontal strip; this $(1,2)$ case was recently resolved with the sharp strip half-width $h = 0.903669747226\ldots$ (for low part $1 + 2z$) by a computer-assisted proof in~\cite{Goel2026} (whose November~25, 2026 supplement~\cite{Goel2026records} archived the proofs developed in the present paper). Crucially, Schmeisser~\cite[Satz~5, Satz~6, and \S4, p.~468]{Schmeisser1972} proved bounded-disk $(r,1)$ and sector-restricted $(r,s)$ theorems for certain real-rooted bases converging locally uniformly to an entire function (a hypothesis that excludes Hermite and Laguerre), and constructed an explicit real-rooted polynomial system $\{u_n\}$ for which \emph{even a horizontal strip theorem fails at $s = 2$} with arbitrary complex coefficients (cancellations $u_{2n} - u_{2n-1}$ push all zeros into $|z \pm in| < 1$). Real-rootedness alone therefore cannot resolve Specht's problem for $s \ge 2$.
+\end{enumerate}
+
+Our first main theorem gives a single, completely computer-free and asymptotics-free proof of the $(r,s)$ bounded-disk theorem covering all three classical real-rooted Bochner families---Hermite, Laguerre, and Jacobi. It also illuminates why Hermite and Laguerre polynomials escape Schmeisser's $s = 2$ counterexample: their second-order differential operator $T e_\ell = -\lambda_\ell e_\ell$ with uniformly separated eigenvalues provides exact, polynomial-cost spectral projectors that forbid destructive cancellation across distinct modes.
+
+\begin{theorem}[Unified bounded-disk theorem for Bochner systems]\label{thm:bochner-disk}
+Let $\{e_\ell\}_{\ell \ge 0}$ be a sequence of real polynomials with $\deg e_\ell = \ell$ satisfying
+\begin{equation}\label{eq:bochner-ode}
+T e_\ell = -\lambda_\ell e_\ell, \qquad T = A(z)\frac{d^2}{dz^2} + B_1(z)\frac{d}{dz},
+\end{equation}
+where $A, B_1 \in \mathbb{R}[z]$ are fixed real polynomials such that $A(x) > 0$ on some nonempty open real interval $I_0 \subset \mathbb{R}$, and the eigenvalues satisfy $0 \le \lambda_0 < \lambda_1 < \dots \to \infty$ with uniform spectral gap
+\begin{equation}\label{eq:spectral-gap}
+\inf_{\ell \ge 0} (\lambda_{\ell+1} - \lambda_\ell) \ge c > 0.
+\end{equation}
+Fix an integer $D \ge 1$, a real bound $B \ge 0$, and an integer $s \ge 0$. Then there exists a finite radius $R = R(\{e_\ell\}, D, B, s) > 0$ with the following property: for every monic polynomial $p \in \mathbb{C}[z]$ of degree $1 \le r \le D$ whose roots all lie in $\{|z| \le B\}$, every integer $0 \le t \le s$, every choice of indices $r < n_1 < \dots < n_t$, and arbitrary complex coefficients $c_1, \dots, c_t \in \mathbb{C}$, the polynomial
+\[
+F(z) = p(z) + \sum_{a=1}^t c_a e_{n_a}(z)
+\]
+has at least $r$ zeros in the open disk $\{|z| < R\}$, counted with multiplicity.
+\end{theorem}
+
+\begin{corollary}[Hermite, Laguerre, and Jacobi expansions]\label{cor:classical}
+The conclusion of Theorem~\ref{thm:bochner-disk} holds for each of the following classical orthogonal polynomial bases:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item Physicists' Hermite polynomials $H_\ell(z)$: $A(z) = 1$, $B_1(z) = -2z$, $\lambda_\ell = 2\ell$ (with $c = 2$ and $I_0 = \mathbb{R}$). In particular, taking $p(z) = z + \tfrac{1}{2}$ and $s = 2$ (and scaling by $2$) yields a uniform bounded disk---and hence a horizontal strip---containing a zero of every Hermite quadrinomial $1 + 2z + a H_n(z) + b H_m(z)$ ($2 \le n < m$, or with coincident/vanishing terms absorbed into $t \le 1$).
+\item Generalized Laguerre polynomials $L_\ell^{(\alpha)}(z)$ for any fixed $\alpha > -1$: $A(z) = z$, $B_1(z) = \alpha + 1 - z$, $\lambda_\ell = \ell$ (with $c = 1$ and $I_0 = (0,\infty)$).
+\item Jacobi polynomials $P_\ell^{(\alpha,\beta)}(z)$ for any fixed $\alpha, \beta > -1$: $A(z) = 1 - z^2$, $B_1(z) = \beta - \alpha - (\alpha + \beta + 2)z$, $\lambda_\ell = \ell(\ell + \alpha + \beta + 1)$ (with $\lambda_{\ell+1} - \lambda_\ell = 2\ell + \alpha + \beta + 2 \ge \alpha + \beta + 2 > 0$ and $I_0 = (-1,1)$), giving a new asymptotics-free proof of Schmeisser's bounded-disk theorem~\cite{Schmeisser1967,Schmeisser1972}.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}[Proof of Corollary~\ref{cor:classical}]
+All three families consist of real polynomials of exact degree $\ell$ satisfying~\eqref{eq:bochner-ode} with the stated $A$, $B_1$, and $\lambda_\ell$; see~\cite[Table~18.8.1]{DLMF} and~\cite{Szego1975}. In each case $A > 0$ on $I_0$, $\lambda_0 = 0$, and the spectral gap~\eqref{eq:spectral-gap} holds uniformly in $\ell$. Thus Theorem~\ref{thm:bochner-disk} applies directly.
+\end{proof}
+
+\begin{remark}[Role of the sign condition $A(x) > 0$]\label{rem:sign}
+The hypotheses of Theorem~\ref{thm:bochner-disk} pair $A(x) > 0$ on a real interval with nonnegative eigenvalues $\lambda_\ell \ge 0$ in $T e_\ell = -\lambda_\ell e_\ell$. In the proof of Lemma~\ref{lem:group-filter}, this sign pairing is what ensures that the limiting symbol equation $\prod_j (A(x) H(x)^2 + \gamma_j) = 0$ with $H(x) \in \mathbb{R}$ and $\gamma_j \ge 0$ forces $H \equiv 0$. Note also that Bochner's classification includes Bessel polynomials, which have $A(z) = -z^2 \le 0$ under the convention $T e_\ell = -\lambda_\ell e_\ell$ ($\lambda_\ell \ge 0$) and are instead covered by Schmeisser's SW-system theorem~\cite{Schmeisser1967,Schmeisser1972} because their zeros remain bounded.
+\end{remark}
+
+Our second main theorem refines the Hermite case to arbitrary real-centered disks when the perturbed degrees are sufficiently large. It is proved by an independent harmonic-compactness and single-mode deletion method using elementary oscillator estimates for $H_\ell$.
+
+\begin{theorem}[Real-center zero localization for sparse Hermite perturbations]\label{thm:hermite-local}
+Fix integers $D \ge 1$ and $s \ge 0$, a real bound $B \ge 0$, a real center $x \in \mathbb{R}$, radii $0 < R_0 < R_1$, and an integer $1 \le j \le D$. There exists a threshold $N_0 = N_0(D, B, s, x, R_0, R_1) < \infty$ with the following property: for every monic polynomial $p \in \mathbb{C}[z]$ of degree $r \in \{j, \dots, D\}$ whose roots all lie in $\{|z| \le B\}$ and at least $j$ of whose roots (counted with multiplicity) lie in the closed disk $\{|z - x| \le R_0\}$, every $0 \le t \le s$, every choice of indices $N_0 \le n_1 < \dots < n_t$ with $n_1 > r$ (with the empty sum understood as $0$ when $t = 0$), and arbitrary complex coefficients $c_1, \dots, c_t \in \mathbb{C}$, the polynomial
+\[
+F(z) = p(z) + \sum_{a=1}^t c_a H_{n_a}(z)
+\]
+has at least $j$ zeros in the open disk $\{|z - x| < R_1\}$, counted with multiplicity.
+\end{theorem}
+
+\begin{corollary}[Localization around real zeros]\label{cor:real-zero}
+Fix $D \ge 1$, $B \ge 0$, $s \ge 0$, a real point $x_0 \in \mathbb{R}$, an integer $1 \le m_0 \le D$, and any radius $\varepsilon > 0$. Then for all sufficiently large $n_1$ (uniformly over the fixed parameters), every monic polynomial $p$ of degree $r \in \{m_0,\dots,D\}$ with all roots in $\{|z| \le B\}$ having a zero of multiplicity at least $m_0$ at $x_0$ retains at least $m_0$ zeros in $\{|z - x_0| < \varepsilon\}$ after adding any $\sum_{a=1}^t c_a H_{n_a}(z)$ with $t \le s$, $n_1 < \dots < n_t$, and $c_a \in \mathbb{C}$.
+\end{corollary}
+
+\begin{proof}[Proof of Corollary~\ref{cor:real-zero}]
+Apply Theorem~\ref{thm:hermite-local} with $x = x_0$, $j = m_0$, $R_0 = \varepsilon/2$, and $R_1 = \varepsilon$.
+\end{proof}
+
+\begin{remark}[Necessity of a real center in Theorem~\ref{thm:hermite-local}]\label{rem:real-center}
+The assumption $x \in \mathbb{R}$ is essential: if $p(z) = z - i y_0$ ($y_0 > 0$) and $0 < \varepsilon < y_0/2$, then on $\{|z - i y_0| \le \varepsilon\}$ the normalized Hermite polynomial $\phi_n$ (Section~\ref{subsec:hermite-lemmas}) is zero-free (all roots of $H_n$ are real) and grows like $e^{k_n \im z} \ge e^{k_n(y_0 - \varepsilon)}$ by Lemma~\ref{lem:hermite-osc}. Choosing $c_1 = e^{-k_n(y_0 - 2\varepsilon)}$ makes $|c_1 \phi_n(z)| \gg |p(z)|$ on $\{|z - i y_0| = \varepsilon\}$ for large $n$, so Rouch\'e's theorem leaves $p(z) + c_1 \phi_n(z)$ with no zeros in $\{|z - i y_0| < \varepsilon\}$.
+\end{remark}
+
+\section{Proof of Theorem~\ref{thm:bochner-disk}}\label{sec:bochner-proof}
+
+Throughout this section, let $\{e_\ell\}_{\ell \ge 0}$, $T = A(z) \partial_z^2 + B_1(z) \partial_z$ (where $\partial_z := \frac{d}{dz}$), $I_0$, $\lambda_\ell$, and $c > 0$ satisfy the hypotheses of Theorem~\ref{thm:bochner-disk}. Note that $\deg e_0 = 0$ implies $T e_0 = 0$, so $\lambda_0 = 0$.
+
+\subsection{Removing the top eigenvalue scale}\label{subsec:group-filter}
+
+The core of the proof is a group-deletion lemma that removes all active modes whose eigenvalues grow at the top asymptotic scale, while preserving a zero deficit on every fixed disk.
+
+\begin{lemma}[Group-filter persistence]\label{lem:group-filter}
+Fix integers $1 \le r \le D$ and $1 \le M \le D + s + 1$. Let $\{f_m\}_{m \ge 1}$ be a sequence of polynomials of the form
+\[
+f_m(z) = \sum_{j=1}^M a_{m,j} e_{\nu_{m,j}}(z), \qquad a_{m,j} \in \mathbb{C} \setminus \{0\}, \quad 0 \le \nu_{m,1} < \nu_{m,2} < \dots < \nu_{m,M},
+\]
+such that:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item the fixed index $r$ belongs to $\{\nu_{m,1}, \dots, \nu_{m,M}\}$ for every $m \ge 1$;
+\item the largest eigenvalue $\Lambda_m := \lambda_{\nu_{m,M}}$ satisfies $\Lambda_m \to \infty$ as $m \to \infty$;
+\item for every fixed radius $\rho > 0$, $f_m$ has at most $r - 1$ zeros in $\{|z| < \rho\}$ (counted with multiplicity) for all sufficiently large $m$.
+\end{enumerate}
+Pass to a subsequence along which the position $j^* \in \{1,\dots,M\}$ satisfying $\nu_{m, j^*} = r$ is constant and the limits $\gamma_j := \lim_{m \to \infty} \lambda_{\nu_{m,j}} / \Lambda_m \in [0,1]$ exist for every $j = 1,\dots,M$, and set
+\[
+J := \{j \in \{1,\dots,M\} : \gamma_j > 0\} \neq \emptyset, \qquad
+S_m := \prod_{j \in J} \left(I + \frac{1}{\lambda_{\nu_{m,j}}} T\right).
+\]
+(Since $\nu_{m,1} \le r$ implies $\gamma_1 = 0$, we have $1 \notin J$, so $\nu_{m,j} \ge 1$ and $\lambda_{\nu_{m,j}} \ge \lambda_1 > 0$ for every $j \in J$ and every $m \ge 1$.) Then:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item The fixed index $r$ has limiting ratio $\gamma_{j^*} = 0$, so $j^* \notin J$.
+\item Applying $S_m$ to $f_m$ annihilates every mode $j \in J$ exactly and multiplies each remaining mode $j \notin J$ by the nonzero scalar $\prod_{i \in J} (1 - \lambda_{\nu_{m,j}}/\lambda_{\nu_{m,i}})$, leaving a sequence of polynomials $S_m f_m$ of strictly smaller support size $M - |J|$ with $r$ still active.
+\item For every fixed radius $\rho > 0$, $S_m f_m$ has at most $r - 1$ zeros in $\{|z| < \rho\}$ (counted with multiplicity) for all sufficiently large $m$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Because $r$ is fixed and $\Lambda_m \to \infty$, we have $\lambda_r / \Lambda_m \to 0$. Thus the position $j^* \in \{1,\dots,M\}$ satisfying $\nu_{m, j^*} = r$ has $\gamma_{j^*} = 0$ and therefore $j^* \notin J$, proving (a). Since $T e_\ell = -\lambda_\ell e_\ell$, the operator $I + \lambda_{\nu_{m,i}}^{-1} T$ multiplies $e_{\nu_{m,j}}$ by $1 - \lambda_{\nu_{m,j}}/\lambda_{\nu_{m,i}}$, which vanishes for $j = i$ and is nonzero for $j \neq i$ by the strict monotonicity of $\{\lambda_\ell\}$. This proves (b), and also ensures that $f_m \not\equiv 0$ for every $m$ (since $a_{m,j^*} \neq 0$ and the basis $\{e_\ell\}$ is linearly independent).
+
+To prove (c), suppose for contradiction that along a further subsequence (still indexed by $m$) there is a fixed radius $\rho_0 > 0$ such that $S_m f_m$ has at least $r$ zeros in $\{|z| < \rho_0\}$ for every $m$. Choose a real point $x_0 \in I_0$ (so $A(x_0) > 0$) and a radius $R_* > 0$ large enough that the closed disk $\{|z| \le \rho_0\}$ is contained strictly inside the open disk
+\[
+G := \{z \in \mathbb{C} : |z - x_0| < R_*\}.
+\]
+By hypothesis~(iii), $f_m$ has at most $r - 1$ zeros in $G$ for all sufficiently large $m$. Set $K_m := \sqrt{\Lambda_m} \to \infty$; without loss of generality, $K_m \ge 1$ for all $m$.
+
+\medskip
+\noindent\textbf{Step 1: Annihilating ODE, jet normalization, and exponential growth across zeros of $A$.}
+Consider the linear differential operator of fixed order $b := 2M$,
+\begin{equation}\label{eq:annihilator}
+L_m := \prod_{j=1}^M \left(\frac{1}{K_m^2} T + \frac{\lambda_{\nu_{m,j}}}{\Lambda_m} I\right).
+\end{equation}
+Since $K_m^2 = \Lambda_m$ and $T e_{\nu_{m,j}} = -\lambda_{\nu_{m,j}} e_{\nu_{m,j}}$, we have $L_m f_m \equiv 0$. Write $\mathcal{D}_m := K_m^{-1} \frac{d}{dz}$, so that
+\[
+\frac{1}{K_m^2} T = A(z) \mathcal{D}_m^2 + \frac{1}{K_m} B_1(z) \mathcal{D}_m.
+\]
+Expanding the product~\eqref{eq:annihilator} in powers of $\mathcal{D}_m$, every commutation of $\mathcal{D}_m$ past a polynomial coefficient differentiates that coefficient and introduces a factor of $K_m^{-1}$. Therefore
+\begin{equation}\label{eq:L-expanded}
+L_m = A(z)^M \mathcal{D}_m^b + \sum_{k=0}^{b-1} C_{m,k}(z) \mathcal{D}_m^k,
+\end{equation}
+where the polynomials $C_{m,k}(z)$ have uniformly bounded degrees and uniformly bounded coefficients as $m \to \infty$ (since $\lambda_{\nu_{m,j}}/\Lambda_m \in [0,1]$ and $K_m \ge 1$). More precisely, collecting all terms without $K_m^{-1}$ factors yields
+\begin{equation}\label{eq:L-symbol-split}
+L_m = \sum_{k=0}^M \sigma_{M-k}\!\left(\frac{\lambda_{\nu_{m,1}}}{\Lambda_m},\dots,\frac{\lambda_{\nu_{m,M}}}{\Lambda_m}\right) A(z)^k \mathcal{D}_m^{2k}
++ \frac{1}{K_m} \sum_{l=0}^{b-1} Q_{m,l}(z) \mathcal{D}_m^l,
+\end{equation}
+where $\sigma_k$ denotes the $k$-th elementary symmetric polynomial (with $\sigma_0 = 1$) and the polynomials $Q_{m,l}$ have uniformly bounded degrees and coefficients.
+
+Because $A(x_0) \neq 0$, the point $x_0$ is an ordinary point of the order-$b$ homogeneous linear ODE $L_m y = 0$. Since $f_m \not\equiv 0$ (as $r \in \{\nu_{m,1},\dots,\nu_{m,M}\}$ is active), uniqueness for linear ODEs at an ordinary point guarantees that the initial jet $(f_m(x_0), f_m'(x_0), \dots, f_m^{(b-1)}(x_0))$ is nonzero. Rescaling $f_m$ by a positive scalar (which leaves all zeros of $f_m$ and $S_m f_m$, as well as $S_m f_m / f_m$, unchanged), we normalize
+\begin{equation}\label{eq:jet-norm}
+\max_{0 \le j < b} \frac{|f_m^{(j)}(x_0)|}{K_m^j} = 1.
+\end{equation}
+
+Let $\mathcal{Z}_A := \{z \in \mathbb{C} : A(z) = 0\}$, which is finite and does not contain $x_0$. Dividing $L_m f_m = 0$ by $A(z)^M$ on $\mathbb{C} \setminus \mathcal{Z}_A$ gives a monic equation in $\mathcal{D}_m$ whose coefficients are uniformly bounded on every compact subset $Q \subset \mathbb{C} \setminus \mathcal{Z}_A$. Equivalently, the scaled jet vector
+\[
+Y_m(z) := \bigl(f_m(z), \, K_m^{-1} f_m'(z), \, \dots, \, K_m^{-(b-1)} f_m^{(b-1)}(z)\bigr)^{\mathsf{T}}
+\]
+satisfies the first-order system $Y_m'(z) = K_m \mathcal{M}_m(z) Y_m(z)$, with $\|Y_m(x_0)\|_\infty = 1$ and matrix norm bound $\sup_{z \in Q} \|\mathcal{M}_m(z)\|_\infty \le C_Q$ independent of $m$.
+
+For any fixed circle $\Gamma_\rho = \{|z - x_0| = \rho\}$ disjoint from $\mathcal{Z}_A$, join $x_0$ to a point of $\Gamma_\rho$ by a fixed piecewise smooth path $\gamma \subset \mathbb{C} \setminus \mathcal{Z}_A$ of finite length. On the compact set $Q = \gamma \cup \Gamma_\rho \subset \mathbb{C} \setminus \mathcal{Z}_A$, Gr\"onwall's inequality along $\gamma$ and then around $\Gamma_\rho$ yields a constant $C_\rho > 0$ independent of $m$ such that
+\begin{equation}\label{eq:exp-upper}
+|f_m(z)| \le \|Y_m(z)\|_\infty \le \exp(C_\rho K_m) \qquad \text{for all } z \in \Gamma_\rho.
+\end{equation}
+Since $f_m$ is entire, the maximum modulus principle extends~\eqref{eq:exp-upper} to the entire closed disk $\{|z - x_0| \le \rho\}$, even if zeros of $A$ lie in its interior.
+
+We also obtain a uniform local lower bound near $x_0$. For any fixed $\delta > 0$, let $j_0 \in \{0,\dots,b-1\}$ be an index attaining the maximum in~\eqref{eq:jet-norm}, so that $|f_m^{(j_0)}(x_0)| = K_m^{j_0}$. By Cauchy's derivative inequality on $\{|z - x_0| \le \delta\}$ and $K_m \ge 1$,
+\begin{equation}\label{eq:cauchy-lower}
+\sup_{|z - x_0| \le \delta} |f_m(z)|
+\ge \frac{\delta^{j_0}}{j_0!}\, |f_m^{(j_0)}(x_0)|
+= \frac{(\delta K_m)^{j_0}}{j_0!}
+\ge \frac{\min(1, \delta^{b-1})}{(b-1)!} > 0.
+\end{equation}
+
+\medskip
+\noindent\textbf{Step 2: Harmonic compactness on $G$.}
+Passing to a subsequence, the number $q \le r - 1$ of zeros of $f_m$ in $G$ (counted with multiplicity) is constant, and their positions converge in $\overline{G}$ to a finite set $E \subset \overline{G}$ of cardinality at most $q$. Let $Z_m$ be the monic polynomial of degree $q$ whose zeros (with multiplicity) are the zeros of $f_m$ in $G$ (with $Z_m \equiv 1$ if $q = 0$). Then $f_m / Z_m$ is holomorphic and nonvanishing on $G$, so
+\[
+u_m(z) := \frac{1}{K_m} \log\left|\frac{f_m(z)}{Z_m(z)}\right|
+\]
+is harmonic on $G$.
+
+The sequence $\{u_m\}$ is locally uniformly bounded above on $G$. Indeed, given any compact $Q \subset G$, choose $\rho < R_*$ such that $Q \subset \{|z - x_0| < \rho\}$ and the circle $\Gamma_\rho = \{|z - x_0| = \rho\}$ avoids the finite set $E \cup \mathcal{Z}_A$. On $\Gamma_\rho$, $|Z_m|$ is uniformly bounded below by a positive constant $\eta_\rho > 0$ for all large $m$, while $|f_m| \le \exp(C_\rho K_m)$ by~\eqref{eq:exp-upper}. Hence $u_m \le C_\rho + K_m^{-1}\log(1/\eta_\rho) \le C_\rho + 1$ on $\Gamma_\rho$ for all sufficiently large $m$, and therefore on $Q$ by the maximum principle for harmonic functions.
+
+Applying Harnack's compactness principle to the nonnegative harmonic functions $C_{\rho_n} + 1 - u_m$ (for $m \ge m_0(n)$) along a countable exhaustion of $G$ by nested concentric subdisks $\{|z - x_0| < \rho_n\} \uparrow G$ whose bounding circles $\Gamma_{\rho_n}$ avoid $E \cup \mathcal{Z}_A$, and extracting a diagonal subsequence, either $u_m \to -\infty$ locally uniformly on $G$, or $u_m \to u$ locally uniformly on $G$ for a harmonic function $u : G \to \mathbb{R}$. The first alternative is impossible: for a fixed $0 < \delta < R_*$, we have $|Z_m(z)| \le (2R_*)^q$ on $\{|z - x_0| \le \delta\}$, so $u_m \to -\infty$ uniformly there would force $\sup_{|z - x_0| \le \delta} |f_m(z)| = \sup_{|z - x_0| \le \delta} |Z_m(z)| e^{K_m u_m(z)} \to 0$, contradicting~\eqref{eq:cauchy-lower}. Thus $u_m \to u$ locally uniformly on $G$. Since $Z_m$ is uniformly bounded above and away from zero on compact subsets of $G \setminus E$, it follows that
+\begin{equation}\label{eq:log-limit}
+\frac{1}{K_m} \log |f_m(z)| \longrightarrow u(z) \qquad \text{locally uniformly on } G \setminus E.
+\end{equation}
+
+\medskip
+\noindent\textbf{Step 3: Conjugation symmetry via exact spectral projectors.}
+For each $j \in \{1,\dots,M\}$, define the exact spectral projector onto mode $\nu_{m,j}$:
+\[
+P_{m,j} := \prod_{\substack{1 \le i \le M \\ i \neq j}} \frac{T + \lambda_{\nu_{m,i}} I}{\lambda_{\nu_{m,i}} - \lambda_{\nu_{m,j}}}.
+\]
+Then $P_{m,j} f_m = a_{m,j} e_{\nu_{m,j}}$. Each denominator satisfies $|\lambda_{\nu_{m,i}} - \lambda_{\nu_{m,j}}| \ge c > 0$ by~\eqref{eq:spectral-gap}, and each factor $T + \lambda_{\nu_{m,i}} I$ has coefficients bounded by $C_Q (1 + \Lambda_m)$ on any compact $Q \subset G$ (since $0 \le \lambda_{\nu_{m,i}} \le \Lambda_m$). Expanding the product of $M - 1$ factors gives a differential operator of order at most $b - 2$ with coefficients bounded by $C_{Q,M}(1 + \Lambda_m)^{M-1}$ on $Q$. Hence, for any $z \in Q$ and any $\varepsilon > 0$ with $\{|w - z| \le \varepsilon\} \subset G$, Cauchy's derivative inequalities yield
+\begin{equation}\label{eq:proj-bound}
+|a_{m,j} e_{\nu_{m,j}}(z)| = |(P_{m,j} f_m)(z)| \le C_{Q,M,\varepsilon} (1 + \Lambda_m)^{M-1} \sup_{|w - z| \le \varepsilon} |f_m(w)|.
+\end{equation}
+Because every basis polynomial $e_\ell$ has real coefficients, we have $|e_\ell(\bar{z})| = |e_\ell(z)|$ and therefore $|a_{m,j} e_{\nu_{m,j}}(\bar{z})| = |a_{m,j} e_{\nu_{m,j}}(z)|$ regardless of the argument of $a_{m,j} \in \mathbb{C}$. Summing~\eqref{eq:proj-bound} over $j = 1,\dots,M$ gives
+\begin{equation}\label{eq:reflected-bound}
+|f_m(\bar{z})| \le \sum_{j=1}^M |a_{m,j} e_{\nu_{m,j}}(\bar{z})|
+= \sum_{j=1}^M |a_{m,j} e_{\nu_{m,j}}(z)|
+\le M C_{Q,M,\varepsilon} (1 + \Lambda_m)^{M-1} \sup_{|w - z| \le \varepsilon} |f_m(w)|.
+\end{equation}
+
+Since $x_0 \in \mathbb{R}$, the disk $G$ is symmetric under complex conjugation. Set $E^* := \{\bar{w} : w \in E\}$ and let $z \in G \setminus (E \cup E^*)$, so that both $z$ and $\bar{z}$ belong to $G \setminus E$, and choose $\varepsilon > 0$ small enough that $\{|w - z| \le \varepsilon\} \subset G \setminus E$. Taking logarithms in~\eqref{eq:reflected-bound} and dividing by $K_m$, the polynomial prefactor contributes $K_m^{-1} \log\bigl(M C_{Q,M,\varepsilon}(1 + K_m^2)^{M-1}\bigr) \to 0$. Passing to the limit $m \to \infty$ using~\eqref{eq:log-limit} gives
+\[
+u(\bar{z}) \le \sup_{|w - z| \le \varepsilon} u(w).
+\]
+Letting $\varepsilon \downarrow 0$ and using continuity of $u$ yields $u(\bar{z}) \le u(z)$ for every $z \in G \setminus (E \cup E^*)$. Interchanging $z$ and $\bar{z}$ gives $u(\bar{z}) = u(z)$ on $G \setminus (E \cup E^*)$, and continuity extends the identity $u(\bar{z}) = u(z)$ to all $z \in G$.
+
+\medskip
+\noindent\textbf{Step 4: Vanishing of the complex gradient via the limiting symbol.}
+Define the holomorphic function $H := 2 \frac{\partial u}{\partial z} = u_x - i u_y$ on $G$. On any open set $U \Subset G \setminus E$, $f_m$ is zero-free for large $m$, so interior derivative estimates for the harmonic convergence~\eqref{eq:log-limit} give
+\[
+\frac{f_m'(z)}{K_m f_m(z)} = 2 \frac{\partial}{\partial z}\!\left(\frac{1}{K_m} \log |f_m(z)|\right) \longrightarrow H(z) \qquad \text{locally uniformly on } G \setminus E.
+\]
+We claim by induction on $l \ge 0$ that
+\begin{equation}\label{eq:ratio-powers}
+R_{m,l}(z) := \frac{f_m^{(l)}(z)}{K_m^l f_m(z)} \longrightarrow H(z)^l \qquad \text{locally uniformly on } G \setminus E.
+\end{equation}
+The cases $l = 0, 1$ are established. For the inductive step, differentiating $R_{m,l}$ yields
+\[
+R_{m,l+1} = \frac{1}{K_m} R_{m,l}' + R_{m,l} \cdot \frac{f_m'}{K_m f_m}.
+\]
+On any compact $Q \subset G \setminus E$, local uniform convergence $R_{m,l} \to H^l$ on a slightly larger compact neighborhood in $G \setminus E$ implies via Cauchy's estimate that $R_{m,l}'$ is uniformly bounded on $Q$, so $K_m^{-1} R_{m,l}' \to 0$ uniformly on $Q$. Hence $R_{m,l+1} \to H^l \cdot H = H^{l+1}$ uniformly on $Q$, proving~\eqref{eq:ratio-powers}.
+
+Now divide the identity $L_m f_m = 0$ by $f_m$ on $G \setminus E$ using the expansion~\eqref{eq:L-symbol-split}:
+\[
+\sum_{k=0}^M \sigma_{M-k}\!\left(\frac{\lambda_{\nu_{m,1}}}{\Lambda_m},\dots,\frac{\lambda_{\nu_{m,M}}}{\Lambda_m}\right) A(z)^k R_{m,2k}(z)
++ \frac{1}{K_m} \sum_{l=0}^{b-1} Q_{m,l}(z) R_{m,l}(z) = 0.
+\]
+Letting $m \to \infty$ via~\eqref{eq:ratio-powers} and $\lambda_{\nu_{m,j}}/\Lambda_m \to \gamma_j$ yields
+\[
+\sum_{k=0}^M \sigma_{M-k}(\gamma_1,\dots,\gamma_M) A(z)^k H(z)^{2k}
+= \prod_{j=1}^M \bigl(A(z) H(z)^2 + \gamma_j\bigr) = 0 \qquad (z \in G \setminus E).
+\]
+By continuity, this holomorphic identity holds throughout $G$.
+
+Restrict to a nonempty open real interval $I_1 \subset G \cap I_0$ containing $x_0$. Since $u(\bar{z}) = u(z)$ on $G$, we have $u_y(x) = 0$ on $I_1$, so $H(x) = u_x(x) \in \mathbb{R}$ for all $x \in I_1$. Because $A(x) > 0$ on $I_1$ and every $\gamma_j \ge 0$ (with the factor $\gamma_{j^*} = 0$ always present by part~(a)), every factor satisfies $A(x) H(x)^2 + \gamma_j \ge 0$, and the product vanishes at $x \in I_1$ only if $H(x) = 0$. Therefore $H \equiv 0$ on $I_1$, and by the identity theorem $H \equiv 0$ throughout $G$.
+
+\medskip
+\noindent\textbf{Step 5: Rouch\'e contradiction.}
+Since $H \equiv 0$ on $G$,~\eqref{eq:ratio-powers} gives $R_{m,l} \to 0$ locally uniformly on $G \setminus E$ for every $l \ge 1$. Because $T = A \partial_z^2 + B_1 \partial_z$ has no zeroth-order term, expanding $(K_m^{-2} T)^k$ for any integer $k \ge 1$ yields a linear combination of $\mathcal{D}_m^l$ ($1 \le l \le 2k$) with coefficients that are polynomials in $z$ and $K_m^{-1}$ uniformly bounded on compact sets. Consequently,
+\[
+\frac{(K_m^{-2} T)^k f_m}{f_m} \longrightarrow 0 \qquad \text{locally uniformly on } G \setminus E \quad (k \ge 1).
+\]
+Expanding the group filter $S_m$ as
+\[
+S_m = \prod_{j \in J} \left(I + \frac{\Lambda_m}{\lambda_{\nu_{m,j}}}\, \frac{T}{K_m^2}\right)
+= I + \sum_{k=1}^{|J|} \alpha_{m,k} \left(\frac{T}{K_m^2}\right)^k,
+\]
+the scalar coefficients $\alpha_{m,k}$ stay uniformly bounded as $m \to \infty$ because $\Lambda_m / \lambda_{\nu_{m,j}} \to 1/\gamma_j < \infty$ for every $j \in J$. Therefore
+\[
+\frac{(S_m f_m)(z)}{f_m(z)} \longrightarrow 1 \qquad \text{locally uniformly on } G \setminus E.
+\]
+
+Since $\{|z| \le \rho_0\} \subset G$ and $E$ is finite, we may choose a circle $\Gamma_* = \{|z - x_0| = \rho_*\} \subset G \setminus E$ enclosing $\{|z| \le \rho_0\}$. For sufficiently large $m$, $|S_m f_m(z) - f_m(z)| < |f_m(z)|$ holds everywhere on $\Gamma_*$ (with $f_m$ zero-free on $\Gamma_*$). By Rouch\'e's theorem, $f_m$ and $S_m f_m$ have the same number of zeros inside $\Gamma_*$. Since $S_m f_m$ has at least $r$ zeros in $\{|z| < \rho_0\} \subset \{|z - x_0| < \rho_*\} \subset G$, $f_m$ must have at least $r$ zeros in $G$, contradicting that $f_m$ has at most $r - 1$ zeros in $G$. This establishes~(c).
+\end{proof}
+
+\subsection{Completing the proof via the surviving bounded block}\label{subsec:final-block}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bochner-disk}]
+Suppose for contradiction that Theorem~\ref{thm:bochner-disk} fails. Then there exists a sequence of polynomials
+\[
+F_m(z) = p_m(z) + \sum_{a=1}^{t_m} c_{m,a} e_{n_{m,a}}(z)
+\]
+with $p_m$ monic of degree $1 \le r_m \le D$ having all roots in $\{|z| \le B\}$, $0 \le t_m \le s$, $r_m < n_{m,1} < \dots < n_{m,t_m}$, and $c_{m,a} \in \mathbb{C}$, such that for every fixed radius $\rho > 0$, $F_m$ has at most $r_m - 1$ zeros in $\{|z| < \rho\}$ for all sufficiently large $m$.
+
+Passing to a subsequence, we may fix $r_m = r \in \{1,\dots,D\}$. Expanding $p_m$ in the basis $\{e_0,\dots,e_r\}$, the coefficient of $e_r$ is the fixed nonzero constant $1/\lc(e_r)$ (independent of $m$), while the coefficients of $e_0,\dots,e_{r-1}$ are uniformly bounded in terms of $B$, $r$, and $\{e_0,\dots,e_r\}$. Write
+\[
+F_m(z) = \sum_{\ell \in \mathcal{I}_m} a_{m,\ell} e_\ell(z), \qquad a_{m,\ell} \neq 0,
+\]
+so that $r \in \mathcal{I}_m$ for every $m$ and $1 \le |\mathcal{I}_m| \le r + 1 + s \le D + s + 1$. Passing to a subsequence, fix the support cardinality $M := |\mathcal{I}_m|$.
+
+We now iterate Lemma~\ref{lem:group-filter}. Starting with $f_m^{(0)} := F_m$, as long as the largest active eigenvalue of $f_m^{(k)}$ is unbounded, pass to a subsequence on which it tends to $\infty$ and apply Lemma~\ref{lem:group-filter} to produce $f_m^{(k+1)} := S_m^{(k)} f_m^{(k)}$, strictly reducing the support size while preserving $r$ as an active index and preserving the zero deficit on every fixed disk. After at most $M - 1 \le D + s$ rounds, the largest surviving eigenvalue must stay bounded. Since $\lambda_\ell \to \infty$, passing to a final subsequence yields a fixed finite set of surviving active indices $\mathcal{B} \subset \{0, 1, \dots, N\}$ containing $r$, while every index $\nu$ removed in all rounds satisfies $\lambda_\nu \to \infty$.
+
+Let
+\[
+g_m(z) := \sum_{\ell \in \mathcal{B}} a_{m,\ell} e_\ell(z)
+\]
+be the original projection of $F_m$ onto the fixed block $\mathcal{B}$ before any filters are applied, and let $\widetilde{g}_m$ be the final filtered polynomial (omitting intermediate positive scalar normalizations, which do not affect zeros). Because every removed eigenvalue diverges to $\infty$ while each $\lambda_\ell$ ($\ell \in \mathcal{B}$) is fixed, the total filter multiplier on $e_\ell$ satisfies
+\[
+\mu_{m,\ell} := \prod_{\text{removed } \nu_m} \left(1 - \frac{\lambda_\ell}{\lambda_{\nu_m}}\right) \longrightarrow 1 \qquad \text{as } m \to \infty \quad (\ell \in \mathcal{B}).
+\]
+(If no filtering rounds were needed, then $\mathcal{B} = \mathcal{I}_m$, $\mu_{m,\ell} = 1$, and $\widetilde{g}_m = g_m$.)
+
+Normalize the block $g_m$ by $W_m := \max_{\ell \in \mathcal{B}} |a_{m,\ell}|$. Since $r \in \mathcal{B}$ and $a_{m,r} = 1/\lc(e_r) \neq 0$ is constant, we have $W_m \ge |a_{m,r}| > 0$. Passing to a subsequence, $g_m / W_m$ converges coefficientwise to a nonzero polynomial $g = \sum_{\ell \in \mathcal{B}} \hat{a}_\ell e_\ell$ with $\max_{\ell \in \mathcal{B}} |\hat{a}_\ell| = 1$. We claim that $\deg g \ge r$:
+\begin{itemize}[leftmargin=1.8em]
+\item If $\{W_m\}$ has a bounded subsequence (say $W_m \to W \in (0,\infty)$), then $\hat{a}_r = a_{m,r}/W \neq 0$, so $\deg g \ge r$.
+\item If $W_m \to \infty$, then because $a_{m,\ell}$ is uniformly bounded for all $\ell \le r$ (coming purely from $p_m$), we have $\hat{a}_\ell = \lim_{m\to\infty} a_{m,\ell}/W_m = 0$ for all $\ell \in \mathcal{B}$ with $\ell \le r$. Since $\max_{\ell \in \mathcal{B}} |\hat{a}_\ell| = 1$, some index $\ell \in \mathcal{B}$ with $\ell > r$ has $\hat{a}_\ell \neq 0$, whence $\deg g \ge \ell > r$.
+\end{itemize}
+Since $\mu_{m,\ell} \to 1$ for every $\ell \in \mathcal{B}$, we have
+\[
+\frac{\widetilde{g}_m}{W_m} = \sum_{\ell \in \mathcal{B}} \mu_{m,\ell} \frac{a_{m,\ell}}{W_m} e_\ell \longrightarrow g
+\]
+uniformly on compact subsets of $\mathbb{C}$. Choose a radius $\rho_1 > 0$ so large that all $\deg g \ge r$ zeros of $g$ lie in $\{|z| < \rho_1\}$. Then $g$ has no zeros on $\{|z| = \rho_1\}$, so Rouch\'e's theorem implies that $\widetilde{g}_m / W_m$---and hence $\widetilde{g}_m$---has $\deg g \ge r$ zeros in $\{|z| < \rho_1\}$ for all sufficiently large $m$. This contradicts the persistence of the zero deficit for $\widetilde{g}_m$, completing the proof.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:hermite-local}}\label{sec:hermite-local}
+
+We now prove the real-center localization theorem for sparse Hermite perturbations by a single-mode deletion argument on shrinking concentric disks.
+
+\subsection{Oscillator estimates and local spectral isolation}\label{subsec:hermite-lemmas}
+
+For each integer $\ell \ge 0$, define
+\[
+h_\ell(z) := \frac{H_\ell(z)}{\sqrt{2^\ell \ell!}}, \qquad
+k_\ell := \sqrt{2\ell + 1}, \qquad
+y_\ell(z) := e^{-z^2/2} h_\ell(z),
+\]
+and $R_\ell := \bigl(y_\ell(0)^2 + y_\ell'(0)^2 / k_\ell^2\bigr)^{1/2}$. From $H_\ell'' - 2z H_\ell' + 2\ell H_\ell = 0$, a direct calculation gives the harmonic oscillator equation
+\begin{equation}\label{eq:oscillator}
+y_\ell''(z) + (k_\ell^2 - z^2) y_\ell(z) = 0.
+\end{equation}
+Since $y_\ell$ is a nontrivial real solution of~\eqref{eq:oscillator}, $(y_\ell(0), y_\ell'(0)) \neq (0,0)$ and hence $R_\ell > 0$. Define the normalized Hermite polynomial $\phi_\ell(z) := h_\ell(z) / R_\ell = e^{z^2/2} y_\ell(z) / R_\ell$.
+
+\begin{lemma}[Normalized Hermite oscillator estimates]\label{lem:hermite-osc}
+For every $\ell \ge 0$, there exist real numbers $U_\ell, V_\ell$ with $U_\ell^2 + V_\ell^2 = 1$ such that on every compact disk $\{|z| \le \rho\}$ ($\rho > 0$),
+\begin{equation}\label{eq:phi-asymp}
+\phi_\ell(z) = e^{z^2/2}\bigl(U_\ell \cos(k_\ell z) + V_\ell \sin(k_\ell z) + E_\ell(z)\bigr),
+\qquad |E_\ell(z)| \le \frac{C_\rho}{k_\ell} e^{k_\ell |\im z|},
+\end{equation}
+where $C_\rho > 0$ depends only on $\rho$. Consequently:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item On every compact set $Q \subset \mathbb{C}$, there is $C_Q > 0$ such that $|\phi_\ell(z)| \le C_Q e^{k_\ell |\im z|}$ for all $\ell \ge 0$ and $z \in Q$.
+\item For every nondegenerate compact real interval $I = [a,b]$ ($a < b$), there exists $\eta_I > 0$ independent of $\ell$ such that $\sup_{t \in I} |\phi_\ell(t)| \ge \eta_I$ for all $\ell \ge 0$.
+\item For every fixed $z \in \mathbb{C}$ with $\im z > 0$,
+\begin{equation}\label{eq:upper-half-growth}
+\lim_{\ell \to \infty} \frac{\log |\phi_\ell(z)|}{k_\ell} = \im z.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Set $\tilde{y}_\ell(z) := y_\ell(z)/R_\ell = e^{-z^2/2} \phi_\ell(z)$, $U_\ell := y_\ell(0)/R_\ell$, and $V_\ell := y_\ell'(0)/(k_\ell R_\ell)$, so $U_\ell^2 + V_\ell^2 = 1$. By variation of parameters for~\eqref{eq:oscillator}, $\tilde{y}_\ell$ satisfies the Volterra integral equation
+\begin{equation}\label{eq:volterra}
+\tilde{y}_\ell(z) = U_\ell \cos(k_\ell z) + V_\ell \sin(k_\ell z)
++ \frac{1}{k_\ell} \int_0^z \sin\bigl(k_\ell(z - w)\bigr)\, w^2 \tilde{y}_\ell(w)\, dw
+\end{equation}
+integrated along the straight line segment $w(\tau) = \tau z$ ($\tau \in [0,1]$). On $\{|z| \le \rho\}$, we have $|\im(z - \tau z)| + |\im(\tau z)| = (1-\tau)|\im z| + \tau |\im z| = |\im z|$, and $|\cos \zeta|, |\sin \zeta| \le e^{|\im \zeta|}$ for all $\zeta \in \mathbb{C}$. Putting $W_\ell(\tau) := e^{-k_\ell |\im(\tau z)|} |\tilde{y}_\ell(\tau z)|$, equation~\eqref{eq:volterra} implies
+\[
+W_\ell(\tau) \le (|U_\ell| + |V_\ell|) + \frac{\rho^3}{k_\ell} \int_0^\tau W_\ell(\sigma)\, d\sigma
+\le \sqrt{2} + \frac{\rho^3}{k_\ell} \int_0^\tau W_\ell(\sigma)\, d\sigma \qquad (\tau \in [0,1]).
+\]
+Gr\"onwall's inequality gives $W_\ell(\tau) \le \sqrt{2} e^{\rho^3 / k_\ell} \le \sqrt{2} e^{\rho^3}$ (since $k_\ell \ge 1$). Substituting this bound back into the integral in~\eqref{eq:volterra} yields~\eqref{eq:phi-asymp} with $C_\rho = \sqrt{2}\,\rho^3 e^{\rho^3}$.
+
+Part~(i) follows immediately from~\eqref{eq:phi-asymp}. For~(ii), write $U_\ell \cos(k_\ell t) + V_\ell \sin(k_\ell t) = \cos(k_\ell t - \theta_\ell)$ with $\theta_\ell \in \mathbb{R}$. Once $k_\ell (b - a) \ge \pi$, the phase $k_\ell t - \theta_\ell$ traverses an interval of length at least $\pi$ on $I$, so $|\cos(k_\ell t_* - \theta_\ell)| = 1$ at some $t_* \in I$. Since $|E_\ell(t_*)| \le C_\rho / k_\ell \to 0$ (where $I \subset [-\rho,\rho]$), we obtain $|\phi_\ell(t_*)| \ge \frac{1}{2} e^{t_*^2/2} \ge \frac{1}{2}$ for all $\ell \ge \ell_0(I)$. Each of the finitely many remaining nonzero polynomials $\phi_0,\dots,\phi_{\ell_0(I)-1}$ has strictly positive supremum on $I$, giving~(ii).
+
+For~(iii), write $U_\ell \cos(k_\ell z) + V_\ell \sin(k_\ell z) = \frac{1}{2} e^{i(k_\ell z - \theta_\ell)} + \frac{1}{2} e^{-i(k_\ell z - \theta_\ell)}$. When $\im z > 0$, we have $|e^{-i(k_\ell z - \theta_\ell)}| = e^{k_\ell \im z}$ whereas $|e^{i(k_\ell z - \theta_\ell)}| = e^{-k_\ell \im z} \to 0$ and $|E_\ell(z)| \le (C_{|z|}/k_\ell) e^{k_\ell \im z}$. Thus $|\phi_\ell(z)| = |e^{z^2/2}| e^{k_\ell \im z} \bigl(\frac{1}{2} + O(k_\ell^{-1})\bigr)$, which gives~\eqref{eq:upper-half-growth}.
+\end{proof}
+
+\begin{lemma}[Local spectral isolation for Hermite sums]\label{lem:hermite-proj}
+Let $f = \sum_{\ell \in \mathcal{J}} b_\ell \phi_\ell$ with $|\mathcal{J}| \le M$ and $m := \max \mathcal{J}$. With $T = \frac{d^2}{dz^2} - 2z \frac{d}{dz}$, for every $\ell \in \mathcal{J}$ we have
+\[
+b_\ell \phi_\ell = \prod_{\substack{q \in \mathcal{J} \\ q \neq \ell}} \frac{T + 2q I}{2q - 2\ell}\, f.
+\]
+Consequently, for every compact $Q \subset \mathbb{C}$ and every $\varepsilon > 0$, there exists $C = C(Q, \varepsilon, M) > 0$ such that
+\begin{equation}\label{eq:hermite-proj-bound}
+|b_\ell \phi_\ell(z)| \le C (1 + m)^{M-1} \sup_{|w - z| \le \varepsilon} |f(w)| \qquad (z \in Q,\; \ell \in \mathcal{J}),
+\end{equation}
+and moreover $|b_\ell \phi_\ell(\bar{z})| = |b_\ell \phi_\ell(z)|$ for all $z \in \mathbb{C}$.
+\end{lemma}
+
+\begin{proof}
+Since $T \phi_\ell = -2\ell \phi_\ell$, the operator identity is immediate. Every denominator satisfies $|2q - 2\ell| \ge 2$, and expanding the product of $|\mathcal{J}| - 1 \le M - 1$ factors yields a differential operator of order at most $2(M-1)$ whose coefficients on $Q$ are bounded by $C'(Q,M)(1 + m)^{M-1}$. Cauchy's derivative bounds on $\{|w - z| \le \varepsilon\}$ give~\eqref{eq:hermite-proj-bound}. The reflection equality holds because each $\phi_\ell$ has real coefficients.
+\end{proof}
+
+\subsection{Single-mode deletion on shrinking concentric disks}\label{subsec:single-mode}
+
+\begin{lemma}[Single-mode deletion]\label{lem:single-mode}
+Fix $x \in \mathbb{R}$, $R > 0$, and integers $M \ge 1$ and $q \ge 0$, and set $G := \{z \in \mathbb{C} : |z - x| < R\}$. Let $f_i = \sum_{\ell \in \mathcal{J}_i} b_{i,\ell} \phi_\ell$ ($i \ge 1$) be a sequence of nonzero Hermite sums with $|\mathcal{J}_i| \le M$, largest active degree $m_i := \max \mathcal{J}_i \to \infty$, and at most $q$ zeros in $G$ (counted with multiplicity). Then for every $0 < R' < R$, after passing to a subsequence, deleting the highest-degree term leaves a polynomial $f_i - b_{i,m_i} \phi_{m_i}$ with at most $q$ zeros in $\{|z - x| < R'\}$ for all sufficiently large $i$.
+\end{lemma}
+
+\begin{proof}
+Rescale each $f_i$ so that $\max_{\ell \in \mathcal{J}_i} |b_{i,\ell}| = 1$ (which does not alter zeros), and set $K_i := k_{m_i} = \sqrt{2m_i + 1} \to \infty$. Passing to a subsequence, we may assume that each $f_i$ has a fixed number $q' \le q$ of zeros in $G$ (counted with multiplicity) whose positions converge in $\overline{G}$ to a finite set $E \subset \overline{G}$. Let $Z_i$ be the monic polynomial of those $q'$ zeros in $G$ ($Z_i \equiv 1$ if $q' = 0$). Then $u_i := K_i^{-1} \log |f_i / Z_i|$ is harmonic on $G$.
+
+\medskip
+\noindent\textbf{Step 1: Harnack compactness and exclusion of $-\infty$.}
+For any compact subdisk $\{|z - x| \le r_0\} \subset G$, pick $\rho \in (r_0, R)$ such that $\{|z - x| = \rho\} \cap E = \emptyset$. On $\{|z - x| = \rho\}$, $|Z_i|$ is uniformly bounded below by a positive constant $\eta_\rho > 0$ for large $i$, while Lemma~\ref{lem:hermite-osc}(i) and $|b_{i,\ell}| \le 1$ give
+\[
+|f_i(z)| \le \sum_{\ell \in \mathcal{J}_i} |\phi_\ell(z)| \le M C_{x,\rho} e^{K_i |\im z|} \le M C_{x,\rho} e^{K_i \rho}
+\]
+(using $k_\ell \le K_i$ and $|\im z| \le \rho$ since $x \in \mathbb{R}$). Thus $u_i \le \rho + O(K_i^{-1})$ on $\{|z - x| = \rho\}$, hence uniformly bounded above on $\{|z - x| \le r_0\}$ for all sufficiently large $i$ by the maximum principle. Applying Harnack's compactness principle to $C_n - u_i \ge 0$ (for $i \ge i_0(n)$) along a countable exhaustion of $G$ by nested concentric subdisks $\{|z - x| < \rho_n\} \uparrow G$ whose boundaries avoid $E$ and extracting a diagonal subsequence, either $u_i \to -\infty$ locally uniformly on $G$ or $u_i \to u$ locally uniformly on $G$ for a harmonic function $u : G \to \mathbb{R}$.
+
+To exclude $u_i \to -\infty$, choose a nondegenerate compact real interval $I \subset (x - R, x + R)$ and $\varepsilon > 0$ so that the closed $\varepsilon$-neighborhood $I_\varepsilon := \{w \in \mathbb{C} : \dist(w, I) \le \varepsilon\}$ lies inside $G$. On $I_\varepsilon$, $|Z_i(w)| \le (2R)^{q'}$. If $u_i \to -\infty$ uniformly on $I_\varepsilon$, then $\sup_{w \in I_\varepsilon} |f_i(w)| \le e^{-K_i}$ for all sufficiently large $i$. Picking an index $\ell_i \in \mathcal{J}_i$ with $|b_{i,\ell_i}| = 1$, Lemma~\ref{lem:hermite-osc}(ii) and Lemma~\ref{lem:hermite-proj} give
+\[
+\eta_I \le \sup_{t \in I} |\phi_{\ell_i}(t)| = \sup_{t \in I} |b_{i,\ell_i} \phi_{\ell_i}(t)|
+\le C(I, \varepsilon, M) (1 + m_i)^{M-1} e^{-K_i} \longrightarrow 0,
+\]
+a contradiction since $m_i = O(K_i^2)$. Thus $u_i \to u$ locally uniformly on $G$, and hence $K_i^{-1} \log |f_i| \to u$ locally uniformly on $G \setminus E$.
+
+\medskip
+\noindent\textbf{Step 2: Identical vanishing of $u$.}
+On $(x - R, x + R) \setminus E$, we have $\im z = 0$, so Lemma~\ref{lem:hermite-osc}(i) gives $|f_i(t)| \le M C_Q$ on any compact $Q \subset (x - R, x + R)$, whence $u(t) \le 0$ off $E$ and therefore on all of $(x - R, x + R)$ by continuity. If $u(x_*) < 0$ at some $x_* \in (x - R, x + R)$, then by continuity there exist $\alpha > 0$, $\delta > 0$, and a nondegenerate compact real interval $I \subset (x - R, x + R)$ containing $x_*$ such that $u \le -2\alpha$ on $I_\delta \subset G$. Since $u_i \to u$ uniformly on $I_\delta$ and $|Z_i| \le (2R)^{q'}$, we get $\sup_{w \in I_\delta} |f_i(w)| \le e^{-\alpha K_i}$ for large $i$, which contradicts Lemma~\ref{lem:hermite-osc}(ii) and Lemma~\ref{lem:hermite-proj} for the unit-modulus mode $\ell_i$ exactly as in Step~1. Hence $u \equiv 0$ on the real diameter $(x - R, x + R)$.
+
+Next, set $E^* := \{\bar{w} : w \in E\}$ and let $z \in G \setminus (E \cup E^*)$, so both $z$ and $\bar{z}$ belong to $G \setminus E$ (as $x \in \mathbb{R}$), and pick $\varepsilon > 0$ with $\{|w - z| \le \varepsilon\} \subset G \setminus E$. Summing~\eqref{eq:hermite-proj-bound} over $\ell \in \mathcal{J}_i$ and using $|b_{i,\ell}\phi_\ell(\bar{z})| = |b_{i,\ell}\phi_\ell(z)|$ gives
+\[
+|f_i(\bar{z})| \le M C (1 + m_i)^{M-1} \sup_{|w - z| \le \varepsilon} |f_i(w)|.
+\]
+Taking $K_i^{-1}\log$, letting $i \to \infty$ (since $K_i^{-1}\log(1 + m_i) \to 0$), and then letting $\varepsilon \downarrow 0$ yields $u(\bar{z}) \le u(z)$ for all $z \in G \setminus (E \cup E^*)$. Interchanging $z$ and $\bar{z}$ gives $u(\bar{z}) = u(z)$ on $G \setminus (E \cup E^*)$, and continuity extends the symmetry $u(\bar{z}) = u(z)$ to all of $G$.
+
+Because $u$ is harmonic on the real-symmetric disk $G$ and vanishes on the real diameter $(x - R, x + R)$, the Schwarz reflection principle gives $u(\bar{z}) = -u(z)$ on $G$. Combined with $u(\bar{z}) = u(z)$, this forces $u \equiv 0$ on $G$.
+
+\medskip
+\noindent\textbf{Step 3: Exponential decay of the top coefficient and Rouch\'e's theorem.}
+Choose radii $R' < \rho < r_1 < R$ such that the circle $\Gamma_\rho := \{|z - x| = \rho\}$ avoids $E$. Since $u \equiv 0$:
+\begin{itemize}[leftmargin=1.8em]
+\item On $\Gamma_\rho \subset G \setminus E$, uniform convergence $K_i^{-1}\log |f_i| \to 0$ gives $\inf_{z \in \Gamma_\rho} |f_i(z)| \ge e^{-o(K_i)}$.
+\item Fixing $z_1 := x + i r_1 \in G$ and $0 < \varepsilon < R - r_1$, uniform convergence $u_i \to 0$ on $\{|w - z_1| \le \varepsilon\} \subset G$ together with $|Z_i| \le (2R)^{q'}$ gives $\sup_{|w - z_1| \le \varepsilon} |f_i(w)| \le e^{o(K_i)}$.
+\end{itemize}
+Applying Lemma~\ref{lem:hermite-proj} at $z_1$ to the highest active mode $\ell = m_i$ yields
+\[
+|b_{i,m_i}|\, |\phi_{m_i}(z_1)| \le C (1 + m_i)^{M-1} e^{o(K_i)} = e^{o(K_i)}.
+\]
+By Lemma~\ref{lem:hermite-osc}(iii) with $\im z_1 = r_1 > 0$, we have $|\phi_{m_i}(z_1)| = e^{K_i r_1 + o(K_i)}$, and hence
+\[
+|b_{i,m_i}| \le e^{-K_i r_1 + o(K_i)}.
+\]
+On the circle $\Gamma_\rho$, every point satisfies $|\im z| \le \rho$, so Lemma~\ref{lem:hermite-osc}(i) gives $|\phi_{m_i}(z)| \le C_{x,\rho} e^{K_i \rho}$ and therefore
+\[
+\sup_{z \in \Gamma_\rho} |b_{i,m_i} \phi_{m_i}(z)| \le C_{x,\rho} e^{-K_i (r_1 - \rho) + o(K_i)}.
+\]
+Because $r_1 - \rho > 0$ while $\inf_{z \in \Gamma_\rho} |f_i(z)| \ge e^{-o(K_i)}$, we have $|b_{i,m_i} \phi_{m_i}(z)| < |f_i(z)|$ everywhere on $\Gamma_\rho$ for all sufficiently large $i$. By Rouch\'e's theorem, $f_i - b_{i,m_i}\phi_{m_i}$ has the same number of zeros inside $\Gamma_\rho$ as $f_i$, hence at most $q$ zeros in $\{|z - x| < \rho\}$, and a fortiori at most $q$ zeros in $\{|z - x| < R'\}$.
+\end{proof}
+
+\subsection{Completing the proof of Theorem~\ref{thm:hermite-local}}\label{subsec:finish-local}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hermite-local}]
+Suppose for contradiction that Theorem~\ref{thm:hermite-local} fails. Then there exists a sequence
+\[
+F_i(z) = p_i(z) + \sum_{a=1}^{t_i} c_{i,a} H_{n_{i,a}}(z)
+\]
+with $p_i$ monic of degree $r_i \in \{j,\dots,D\}$, all roots of $p_i$ in $\{|z| \le B\}$, at least $j$ roots of $p_i$ in $\{|z - x| \le R_0\}$, $0 \le t_i \le s$, $r_i < n_{i,1} < \dots < n_{i,t_i}$, and $n_{i,1} \to \infty$, such that each $F_i$ has at most $j - 1$ zeros in $\{|z - x| < R_1\}$.
+
+Expand $p_i$ in the normalized Hermite basis $\{\phi_0, \dots, \phi_{r_i}\}$ and express each $c_{i,a} H_{n_{i,a}}$ as $b_{i,n_{i,a}} \phi_{n_{i,a}}$. The total support cardinality stays bounded by $M := D + 1 + s$. Passing to a subsequence, we may fix the number $t \in \{0,\dots,s\}$ of nonzero added terms with $n_{i,1} < \dots < n_{i,t}$ and $n_{i,1} \to \infty$. If $t = 0$, then $F_i = p_i$ already has at least $j$ zeros in $\{|z - x| \le R_0\} \subset \{|z - x| < R_1\}$, a contradiction.
+
+If $t \ge 1$, choose strictly decreasing radii
+\[
+R_1 = \rho_0 > \rho_1 > \dots > \rho_t > R_0.
+\]
+Applying Lemma~\ref{lem:single-mode} $t$ times in succession (with $q = j - 1$, deleting the active degrees $n_{i,t}, n_{i,t-1}, \dots, n_{i,1}$ in decreasing order and passing to a subsequence at each step), we find that for all sufficiently large $i$, the remaining polynomial $p_i$ has at most $j - 1$ zeros in $\{|z - x| < \rho_t\}$. Since $\rho_t > R_0$, this contradicts the assumption that $p_i$ has at least $j$ zeros in $\{|z - x| \le R_0\}$. Taking the maximum of the resulting thresholds over the finitely many choices $1 \le j \le D$ yields a threshold $N_0 = N_0(D, B, s, x, R_0, R_1)$ independent of $j$. (In fact, because Lemma~\ref{lem:single-mode} normalizes only by $\max_\ell |b_{i,\ell}| = 1$, this proof does not use monicity of $p$ or the outer root bound $B$, so $N_0$ is independent of $B$ as well.)
+\end{proof}
+
+\begin{remark}[Independent proof of the global Hermite disk theorem]\label{rem:second-hermite}
+Lemma~\ref{lem:single-mode} also yields a second, independent proof of the global bounded-disk theorem for Hermite polynomials (Corollary~\ref{cor:classical}(i)): given a counterexample sequence $F_i$ with fewer than $r$ zeros on disks of radii tending to $\infty$, partition the at most $s$ added degrees along a subsequence into fixed indices and indices tending to $\infty$, collect $p_i$ and the fixed-degree modes into $S_i$, show (by the same normalization argument as in Section~\ref{subsec:final-block}) that normalized $S_i$ converges compactly to a nonzero polynomial $S$ of degree at least $r$, pick a circle $\{|z| = \rho_*\}$ enclosing at least $r$ zeros of $S$ and avoiding all zeros of $S$ on its boundary (so Rouch\'e's theorem gives $S_i$ at least $r$ zeros inside $\{|z| < \rho_*\}$ for large $i$), and apply Lemma~\ref{lem:single-mode} finitely many times on nested disks centered at $0$ down to a radius strictly larger than $\rho_*$.
+\end{remark}
+
+\section{Discussion and Open Problems}\label{sec:open}
+
+Our proofs of Theorems~\ref{thm:bochner-disk} and~\ref{thm:hermite-local} are compactness arguments and therefore establish existence without effective bounds. Two natural directions remain open:
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+\item \emph{Quantitative radii and sharp strip half-widths.} Derive effective upper bounds on the disk radius $R(D,B,s)$ in Theorem~\ref{thm:bochner-disk} for Hermite and Laguerre polynomials, or determine the sharp horizontal strip half-width $h_3$ for $5$-term Hermite sums $1 + 2z + a H_{n_1}(z) + b H_{n_2}(z) + c H_{n_3}(z)$ ($2 \le n_1 < n_2 < n_3$, $r = 1$, $s = 3$), extending Schmeisser's $h_1 = 0.52891952\ldots$~\cite{Schmeisser1971} and the $(1,2)$ constant $h_2 = 0.903669747226\ldots$~\cite{Goel2026}.
+\item \emph{Non-SW non-classical orthogonal polynomials.} Determine whether the $(r,s)$ bounded-disk theorem (for $s \ge 2$) holds for non-SW orthogonal polynomial systems whose polynomials do not satisfy a fixed-order Bochner differential eigenvalue equation, such as Freud polynomials orthogonal with respect to $e^{-x^4}\,dx$ on $\mathbb{R}$. Because Schmeisser's $s = 2$ counterexample~\cite[\S4, p.~468]{Schmeisser1972} rules out a universal theorem for all real-rooted bases, any extension to non-SW non-classical systems will require structural properties beyond real-rootedness alone.
+\end{enumerate}
+
+\section*{Acknowledgments}
+We thank Prof.\ Gerhard Schmeisser for bringing Wilhelm Specht's 1965 problem to our attention and for helpful historical correspondence.
+
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{99}
+
+\bibitem{Biernacki1927}
+M.~Biernacki,
+\emph{Sur les \'equations alg\'ebriques contenant des param\`etres arbitraires},
+Bull. Acad. Polon. Sci. Lett. Cl. Sci. Math. Nat. S\'er. A (1927), 541--685.
+
+\bibitem{Fejer1908}
+L.~Fej\'er,
+\emph{\"Uber die Wurzel vom kleinsten absoluten Betrage einer algebraischen Gleichung},
+Math. Ann. \textbf{65} (1908), 413--423.
+
+\bibitem{Goel2026}
+D.~Goel,
+\emph{Tur\'an's Hermite strip problem (1967) is resolved: the sharp half-width is $0.90366\ldots$},
+2026, \texttt{hexagon:2611.01106}, \href{https://doi.org/10.5281/zenodo.24547227}{doi:10.5281/zenodo.24547227}
+
+\bibitem{Goel2026records}
+D.~Goel,
+\emph{Proof records for the Hermite strip problem},
+November 25, 2026, \href{https://doi.org/10.5281/zenodo.24547213}{doi:10.5281/zenodo.24547213}
+
+\bibitem{Hayman1967}
+W.~K.~Hayman,
+\emph{Research Problems in Function Theory},
+Athlone Press, London, 1967.
+
+\bibitem{HaymanLingham2019}
+W.~K.~Hayman and E.~F.~Lingham,
+\emph{Research Problems in Function Theory: Fiftieth Anniversary Edition},
+Problem Books in Mathematics, Springer, Cham, 2019, \texttt{arXiv:1809.07200}.
+
+\bibitem{Landau1906}
+E.~Landau,
+\emph{\"Uber den Picardschen Satz},
+Vierteljschr. Naturforsch. Ges. Z\"urich \textbf{51} (1906), 252--318.
+
+\bibitem{MakaiTuran1963}
+E.~Makai and P.~Tur\'an,
+\emph{Hermite expansion and distribution of zeros of polynomials},
+Publ. Math. Inst. Hungar. Acad. Sci. \textbf{8} (1963), 157--163.
+
+\bibitem{Marden1948}
+M.~Marden,
+\emph{A note on lacunary polynomials},
+Bull. Amer. Math. Soc. \textbf{54} (1948), 546--549.
+
+\bibitem{Montel1923}
+P.~Montel,
+\emph{Sur les modules des z\'eros des polyn\^omes},
+Ann. Sci. \'Ecole Norm. Sup. (3) \textbf{40} (1923), 1--34.
+
+\bibitem{DLMF}
+NIST Digital Library of Mathematical Functions,
+Table~18.8.1: Differential Equations for Classical Orthogonal Polynomials,
+\url{https://dlmf.nist.gov/18.8#T1}
+
+\bibitem{RahmanSchmeisser2002}
+Q.~I.~Rahman and G.~Schmeisser,
+\emph{Analytic Theory of Polynomials},
+London Math. Soc. Monogr. (N.S.) \textbf{26}, Oxford University Press, Oxford, 2002.
+
+\bibitem{Schmeisser1967}
+G.~Schmeisser,
+\emph{Das Landau--Montelsche Problem f\"ur Entwicklungen nach Polynomsystemen},
+Dissertation, Friedrich-Alexander-Universit\"at Erlangen-N\"urnberg, 1967.
+
+\bibitem{Schmeisser1971}
+G.~Schmeisser,
+\emph{Optimale Schranken zu einem Satz \"uber Nullstellen Hermitescher Trinome},
+J. Reine Angew. Math. \textbf{246} (1971), 147--160.
+
+\bibitem{Schmeisser1972}
+G.~Schmeisser,
+\emph{Nullstelleneinschliessungen und Landau--Fej\'er--Montel Problem},
+Studia Sci. Math. Hungar. \textbf{7} (1972), 459--472.
+
+\bibitem{Szego1975}
+G.~Szeg\H{o},
+\emph{Orthogonal Polynomials}, 4th ed.,
+Amer. Math. Soc. Colloq. Publ. \textbf{23}, Providence, RI, 1975.
+
+\bibitem{Turan1952}
+P.~Tur\'an,
+\emph{Sur l'alg\`ebre fonctionnelle},
+C. R. 1er Congr. Math. Hongrois (1950), Akad\'emiai Kiad\'o, Budapest, 1952, 279--290.
+
+\end{thebibliography}
+
+\end{document}

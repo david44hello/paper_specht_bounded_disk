@@ -1,0 +1,1214 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\renewcommand{\topfraction}{0.97}\renewcommand{\textfraction}{0.02}\setcounter{topnumber}{3}
+\hypersetup{
+  pdftitle={Specht's (1965) Hermite Strip Problem Is Fully Resolved},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem*{theoremA}{Theorem A}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Open Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\re}{Re}
+\DeclareMathOperator{\im}{Im}
+\DeclareMathOperator{\lc}{lc}
+\DeclareMathOperator{\dist}{dist}
+
+\title[Specht's Hermite strip problem]{Specht's (1965) Hermite Strip Problem Is Fully Resolved}
+\author{Dave Goel}
+\subjclass[2020]{Primary 30C15; Secondary 33C45, 26C10}
+\keywords{Landau--Fej\'er--Montel problem, Specht's problem, Hermite polynomials, Laguerre polynomials, Jacobi polynomials, Bochner differential operator, zeros of polynomials}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25627841}{December 25, 2026, 11:50 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/RNDMK.BTBCT}{mathpreprints.org/RNDMK.BTBCT}
+\end{center}
+\vspace{0.5\baselineskip}
+
+
+\begin{abstract}
+Take a polynomial $P$ of degree $r$ and add to it $s$ Hermite polynomials of higher degrees, with arbitrary complex coefficients. In 1965 Wilhelm Specht asked whether at least $r$ zeros of the sum always lie in a horizontal strip around the real axis whose width depends only on $P$ and $s$. We prove that the answer is yes. At least $r$ zeros even lie in a disk around $0$, with an explicit radius that grows linearly in $s$. As $s\to\infty$, the smallest half-width of the strip and the smallest radius of the disk, divided by $s$, converge, and we find both limits for every $P$. For $P(z)=1+2z$ they are $\frac14$ and $\frac12$. For added powers of $z$, Montel asked for the best radius in 1923, and we find how it grows with $s$. The disk exists for the Laguerre polynomials, too, and for the Jacobi polynomials, where it is due to Schmeisser, we obtain a new proof.\footnotemark[2]
+\end{abstract}
+
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/RNDMK.BTBCT}{mathpreprints.org/RNDMK.BTBCT} and \href{https://github.com/david44hello/paper_specht_bounded_disk/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-11-25} --- Supplement to~\cite{Goel2026}: \href{https://doi.org/10.5281/zenodo.24547213}{doi:10.5281/zenodo.24547213}
+\item \textbf{2026-12-25, 11:50 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25627841}{doi:10.5281/zenodo.25627841} (latest \href{https://doi.org/10.5281/zenodo.25627840}{25627840}) \textperiodcentered{} \href{https://github.com/david44hello/paper_specht_bounded_disk/tree/v1}{GitHub v1}
+\item \textbf{2026-12-25, 20:20 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25639620}{doi:10.5281/zenodo.25639620} (latest \href{https://doi.org/10.5281/zenodo.25627840}{25627840}) \textperiodcentered{} \href{https://github.com/david44hello/paper_specht_bounded_disk/tree/v2}{GitHub v2}
+\item \textbf{2026-12-31, 15:50 UTC} --- v3: \href{https://doi.org/10.5281/zenodo.25838160}{doi:10.5281/zenodo.25838160} (latest \href{https://doi.org/10.5281/zenodo.25627840}{25627840}) \textperiodcentered{} \href{https://github.com/david44hello/paper_specht_bounded_disk/tree/v3}{GitHub v3}
+\end{itemize}}
+\footnotetext[2]{\scriptsize\raggedright\urlstyle{same}\mathchardef\UrlBigBreakPenalty=10000 Lean~4 source: \url{https://github.com/david44hello/paper_specht_bounded_disk/tree/main/lean}}
+\setcounter{footnote}{2}
+
+\section{Introduction and main results}\label{sec:intro}
+
+Let $P(z)=a_0+a_1z+\dots+a_rz^r$ be a polynomial of degree $r\ge1$, and add to it at most $s$ terms of higher degree:
+\[
+F(z)=P(z)+c_1z^{n_1}+\dots+c_tz^{n_t},\qquad r<n_1<\dots<n_t,\quad t\le s,\quad c_1,\dots,c_t\in\mathbb C .
+\]
+The theorem of Landau, Fej\'er and Montel says that at least $r$ zeros of $F$, counted with multiplicity, lie in a disk $|z|<R$ whose radius depends only on $P$ and $s$, and not on the degrees $n_a$ or the coefficients $c_a$~\cite{Fejer1908,Landau1906,Montel1923}.
+
+In 1965 Wilhelm Specht, who had worked on the zeros of orthogonal expansions himself~\cite{Specht1956,Specht1960}, asked his student Gerhard Schmeisser the corresponding question for the Hermite polynomials
+\[
+H_0(z)=1,\qquad H_1(z)=2z,\qquad H_{n+1}(z)=2zH_n(z)-2nH_{n-1}(z)
+\]
+with a strip around the real axis in place of the disk. We know Specht's question from Professor Schmeisser (personal communication, December 2026).
+\begin{quote}
+\emph{Let $P$ be a polynomial of degree $r\ge1$, and let $s\ge1$. Is there a number $h$, depending only on $P$ and $s$, such that for all degrees $r<n_1<\dots<n_s$ and all complex numbers $c_1,\dots,c_s$ the polynomial}
+\[
+P(z)+c_1H_{n_1}(z)+\dots+c_sH_{n_s}(z)
+\]
+\emph{has at least $r$ zeros in the strip $|\im z|\le h$?}
+\end{quote}
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_regions.pdf}
+\caption{Where at least $r$ zeros of $P$ plus added Hermite polynomials lie, for $r=3$. The dots are the zeros of two examples, one with the added degree $24$ in~(a), one with the added degrees $9$, $16$ and $25$ in~(c). (a)~For one added term Schmeisser found a region, but it follows the whole real axis~\cite[Satz~4]{Schmeisser1972}. (b)~For two or more added terms no such region was known for any $r$, except when $P(z)=1+2z$ and $s=2$~\cite{Goel2026}. (c)~For every $s$ there is a disk that contains at least $r$ zeros, whatever the added degrees and coefficients are (Theorem~A). The region and the disk are not to scale.}
+\label{fig:regions}
+\end{figure}
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=0.97\textwidth]{figures/fig2_growth.pdf}
+\caption{The strip in Specht's question for $1+2z$ plus at most $s$ Hermite polynomials. (a)~The smallest half-width was known for $s=1$ and $s=2$~\cite{Goel2026,Schmeisser1971}. (b)~The disk of radius $5\cdot10^7(s+2)$ always contains a zero (Theorem~\ref{thm:linear}). Below the lower solid curve, in red, which comes from explicit examples (Section~\ref{sec:exact}), some sums have no zero in the strip. The dashed line is $s/4$, and the smallest half-width is asymptotic to it (Corollary~\ref{cor:constants}). The vertical axis is broken.}
+\label{fig:growth}
+\end{figure}
+
+\begin{table}[t!]
+\centering
+\caption{Earlier results and ours, for a polynomial $P$ of degree $r$ and at most $s$ added terms. Each disk, strip or unbounded region in the table contains at least $r$ zeros of each sum. In the last row, near each zero of $P$ in the interval of orthogonality there are at least as many zeros of the sum as its multiplicity.}
+\label{tab:comparison}
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Basis & Case & Region & Source \\
+\midrule
+Powers $z^n$ & $r=1$, $s\le2$ & disk & Landau~\cite{Landau1906} \\
+Powers $z^n$ & $r=1$, all $s$ & disk, sharp radius & Fej\'er~\cite{Fejer1908} \\
+Powers $z^n$ & all $r$, $s$ & disk & Montel~\cite{Montel1923} \\
+SW-systems (with Jacobi) & all $r$, $s$ & disk & \cite{Schmeisser1967}, \cite[Satz~C]{Schmeisser1972} \\
+A system with real zeros & all $r$, $s=2$ & no strip suffices & \cite[p.~468]{Schmeisser1972} \\
+\addlinespace
+Hermite & $1+2z$, $s=1$ & strip, sharp width & \cite{MakaiTuran1963}, \cite{Schmeisser1971} \\
+Hermite & $1+2z$, $s=2$ & strip, sharp width & \cite{Goel2026} \\
+Hermite, Laguerre & all $r$, $s=1$ & unbounded region & \cite[Satz~3, 4]{Schmeisser1972} \\
+\midrule
+\textbf{Hermite, Laguerre} & \textbf{all $r$, $s$} & \textbf{disk} & \textbf{Corollary~\ref{cor:classical}} \\
+\textbf{Jacobi} & \textbf{all $r$, $s$} & \textbf{disk (new proof)} & \textbf{Corollary~\ref{cor:classical}} \\
+\textbf{All three} & \textbf{all $r$, $s$} & \textbf{disk of radius $C(s+1)$} & \textbf{Theorem~\ref{thm:linear}} \\
+\textbf{Hermite, powers} & \textbf{all $r$, $s\to\infty$} & \textbf{strip and disk, limits} & \textbf{Theorems~\ref{thm:best}--\ref{thm:powers}} \\
+\textbf{All three} & \textbf{$s$ fixed, high degrees} & \textbf{near zeros in the interval} & \textbf{Corollary~\ref{cor:support}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In this paper we answer Specht's question, and we prove more than he asked.
+
+\begin{theoremA}[Answer to Specht's question]
+Let $P$ be a polynomial of degree $r\ge1$, and let $s\ge1$. There is a number $R$, which depends only on $P$ and $s$, such that for all degrees $r<n_1<\dots<n_s$ and all complex numbers $c_1,\dots,c_s$ the polynomial
+\[
+P(z)+c_1H_{n_1}(z)+\dots+c_sH_{n_s}(z)
+\]
+has at least $r$ zeros in the disk $|z|<R$, and so in the strip $|\im z|<R$. We can take $R=C\,(s+1)$, where $C$ depends only on $P$. For given $P$ and $s$ let $h$ be the smallest number for which every such polynomial has at least $r$ zeros in the strip $|\im z|\le h$, and let $\varrho$ be the smallest number for which it always has at least $r$ zeros in the disk $|z|\le\varrho$. Then $h/s$ and $\varrho/s$ converge as $s\to\infty$. Corollary~\ref{cor:constants} gives the limits for every $P$. For $P(z)=1+2z$ they are $\frac14$ and $\frac12$.
+\end{theoremA}
+
+Figures~\ref{fig:regions} and~\ref{fig:growth} and Table~\ref{tab:comparison} compare our results with what was known before. The constant $C$ in Theorem~A depends on $P$ only through its degree and a bound for its zeros. The limits in Theorem~A come from a more precise result. For large $s$ it tells us, up to boundary cases, for which fixed closed sets $K$ the set $sK=\{sz:z\in K\}$ contains at least $r$ zeros of every sum (Theorem~\ref{thm:best}). For example, let $P$ have degree one and the zero $x$, and allow disks with any center. A compactness argument then shows that a smallest disk that contains a zero of every sum has the segment from $0$ to $sx$ as a diameter, up to an error that is small compared with $s$. The same method gives, to leading order, the best radius in Montel's theorem for the powers of $z$ (Theorem~\ref{thm:powers}).
+
+The disk also exists for the Laguerre polynomials, and for the Jacobi polynomials we obtain a new proof of Schmeisser's theorem. The polynomials $e_\ell$ of each of these families satisfy $Te_\ell=-\lambda_\ell e_\ell$ with a fixed differential operator $T$ of second order. Our proofs use this differential equation and the fact that the eigenvalues $\lambda_\ell$ are at least a fixed distance apart. Finally, for fixed $s$ and large added degrees the sum also has zeros close to those zeros of $P$ that lie in the interval of orthogonality.
+
+\subsection{Background}
+The theorem of Landau, Fej\'er and Montel began with Landau, who proved in 1906 that $1+z+cz^n$ always has a zero with $|z|\le2$ and that $1+z+c_1z^{n_1}+c_2z^{n_2}$ always has one with $|z|\le8$. He then asked whether there is such a bound for every number of added terms. Fej\'er showed that there is, and he found the best one~\cite[pp.~414, 419--420]{Fejer1908}: every polynomial $1+z+c_1z^{n_1}+\dots+c_sz^{n_s}$ has a zero with $|z|\le s+1$. This cannot be improved, since $-(s+1)$ is the only zero of
+\[
+\Bigl(1+\frac{z}{s+1}\Bigr)^{s+1}=1+z+\cdots .
+\]
+So the best radius for $1+z$ is linear in $s$, like the radius in Theorem~A. Montel proved the theorem for a general $P$, and he remarked that it would be interesting to determine the best radius exactly, as in the case $r=1$~\cite[pp.~22--23]{Montel1923}. Explicit values of $R$ were later given by Biernacki~\cite{Biernacki1927} and Marden~\cite{Marden1948}; see also~\cite{RahmanSchmeisser2002}.
+
+Taylor coefficients tell us something about how far the zeros of a function are from the origin. Often one would rather know how far they are from the real line. The Riemann hypothesis is a statement about this distance, since it says that all zeros of the function $\Xi(t)=\xi(\tfrac12+it)$ are real, where $\xi$ is the Riemann xi function. In a 1950 lecture~\cite{Turan1952}, Tur\'an therefore proposed to use expansions in the Hermite polynomials, and he showed that the coefficients of such an expansion do contain information about the distance of the zeros from the real line; see the account in~\cite[Section~1.1.3]{Romik2019}. He also asked whether there is a theory for Hermite expansions like that of Landau, Fej\'er and Montel~\cite[p.~157]{MakaiTuran1963}. In the first results that followed, a horizontal strip takes the place of the disk.
+
+Makai and Tur\'an gave the first theorem in this direction: there is an absolute constant $h$ such that every trinomial $1+2z+cH_n(z)$, with $n\ge2$ and $c\in\mathbb C$, has a zero in the strip $|\im z|\le h$~\cite[Theorem~I]{MakaiTuran1963}. Schmeisser found the best constant, $h=0.52891952\ldots$~\cite[p.~148]{Schmeisser1971}. Tur\'an asked whether there is such a strip for two added terms, and his question became Problem~4.6 in Hayman's collection~\cite{Hayman1967,HaymanLingham2019}. The answer is yes, with the best constant $h=0.90366\ldots$; the proof is computer-assisted~\cite{Goel2026}.
+
+In his dissertation~\cite{Schmeisser1967} Schmeisser settled the analogue of Specht's question for a large class of other systems, and he even found a disk; see~\cite[Satz~C]{Schmeisser1972}. Let $u_n$ have degree $n$ and leading coefficient $\lc(u_n)$. If
+\[
+\limsup_{n\to\infty}\left|\frac{u_n(z)}{\lc(u_n)}\right|^{1/n}<\infty\qquad\text{for every }z\in\mathbb C,
+\]
+then the theorem of Landau, Fej\'er and Montel, with its disk, remains true for all $r$ and $s$ when $z^n$ is replaced by $u_n$. He called such a system \emph{weakly growing}, or an \emph{SW-system}. The Jacobi polynomials $P_n^{(\alpha,\beta)}$ with $\alpha,\beta>-1$ form one, because their zeros lie in $(-1,1)$, so that the $n$th root above is at most $|z|+1$. The Hermite polynomials do not~\cite[p.~460]{Schmeisser1972}, and neither do the Laguerre polynomials $L_n^{(\alpha)}$ with $\alpha>-1$. In both cases the zeros spread out too fast as $n$ grows, and the upper limit is infinite already at $z=0$.\footnote{Indeed $|H_{2k}(0)/\lc(H_{2k})|^{1/(2k)}=((2k)!/(4^kk!))^{1/(2k)}$ grows like $\sqrt{k/e}$, and $|L_n^{(\alpha)}(0)/\lc(L_n^{(\alpha)})|^{1/n}=(\Gamma(n+\alpha+1)/\Gamma(\alpha+1))^{1/n}$ grows like $n/e$.}
+
+For a single added term, Schmeisser treated the Hermite and Laguerre polynomials by a different method, for every $r$~\cite[Satz~3 and Satz~4]{Schmeisser1972}. At least $r$ zeros then lie in a region around the real axis that becomes narrower far away from the origin, but this region is unbounded.
+
+For two added terms he found an obstacle~\cite[p.~468]{Schmeisser1972}. He gave a system of real polynomials $u_n$, all of whose zeros are real, such that $u_{2n-1}$ and $u_{2n}$ are extremely close to each other. For suitable constants $C_n$ and every large $n$, all zeros of
+\[
+P(z)+C_n\bigl(u_{2n-1}(z)-u_{2n}(z)\bigr)
+\]
+lie in the two disks $|z\pm in|<1$, so two added terms can drive every zero away from the real line. A proof for the Hermite polynomials must therefore use more than the fact that their zeros are real. Apart from the result on $1+2z+c_1H_{n_1}+c_2H_{n_2}$ above, we know of no earlier result for Hermite or Laguerre polynomials with two or more added terms.
+
+In Section~\ref{sec:bochner-proof} we prove Theorem~\ref{thm:bochner-disk}, the existence of the disk. In Section~\ref{sec:rates} we use the real zeros of the basis polynomials to find the explicit radius (Theorem~\ref{thm:linear}) and the zeros near real points (Theorem~\ref{thm:rate}). Section~\ref{sec:exact} gives the exact constants, and Section~\ref{sec:open} a conjecture and an open question. Appendix~\ref{sec:hermite-local} gives another proof of Theorem~\ref{thm:hermite-local}, and Appendix~\ref{sec:estimates} the estimates for Theorem~\ref{thm:linear}.
+
+\subsection{Ideas of the proofs}\label{subsec:ideas}
+We explain the main ideas for the Hermite polynomials. They satisfy $TH_\ell=-2\ell H_\ell$ with $T=\partial_z^2-2z\,\partial_z$, so the eigenvalues $2\ell$ are at least $2$ apart. The equation and these gaps alone give the disk. Our bound for its size also uses the many real zeros of the $H_\ell$.
+
+\emph{Eigenvalue gaps limit cancellation.} Suppose that no radius works. Then there is a sequence of sums $f_m$, each consisting of a monic polynomial $p_m$ of degree $r$ with zeros in a fixed disk and of at most $s$ added terms, with the following property. For every $\rho>0$ the sum $f_m$ has at most $r-1$ zeros in $|z|<\rho$ once $m$ is large. We show that we can remove the added terms of the largest degrees, and that the sums keep this property. After finitely many steps only terms of bounded degree are left. We normalize what is left, and then a subsequence converges to a nonzero polynomial of degree at least $r$. It has at least $r$ zeros in some disk, and Rouch\'e's theorem gives a contradiction.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/fig3_cancellation.pdf}
+\caption{All zeros of $1+2z$ plus two large terms with neighboring degrees $2n-1$, $2n$ and opposite signs, for $n=3,5,7,9$. (a)~The polynomial is $1+2z+C_n(u_{2n-1}-u_{2n})$ with Schmeisser's $u_{2n}-u_{2n-1}=c_n(1+z^2/n^2)^n$, here for $c_n=2^nn^{-n-2}$ and $C_n=c_n^{-2}$. The two terms cancel almost completely, and the zeros gather around $\pm in$. (b)~Two Hermite polynomials of the same degrees cannot cancel in this way. The picture shows the example $1+2z+n^4(\psi_{2n-1}-\psi_{2n})$, where $\psi_\ell=(\ell+1)^{1/4}(2^\ell\ell!)^{-1/2}H_\ell$. On every fixed real interval $[a,b]$ with $a<b$ the maximum of $|\psi_\ell|$ stays between two positive constants. The disk has radius~$2$.}
+\label{fig:cancellation}
+\end{figure}
+
+Why can the terms of the largest degrees be removed? We expand $p_m$ in the $H_\ell$, too. Let $n$ be the largest degree that occurs in $f_m$, suppose that $n\to\infty$ as $m\to\infty$, and consider the functions $(2n)^{-1/2}\log|f_m|$ in a fixed disk $G$ around $0$. Near the origin $H_n$ behaves like a cosine or a sine of frequency $\sqrt{2n}$. So for a single $H_n$, suitably normalized, these functions tend to $|\im z|$ away from the real axis. This limit has a crease along the real axis, where the zeros of $H_n$ lie. But $f_m$ has only a few zeros in $G$, and away from them $\log|f_m|$ is harmonic. We multiply $f_m$ by a constant such that the largest of the numbers $(2n)^{-k/2}|f_m^{(k)}(0)|$ is $1$, where $k$ runs up to a fixed bound. Then the differential equation in~(a) below bounds our functions from above, and they do not tend to $-\infty$. So along a subsequence, and away from finitely many points, they converge to a harmonic function $u$, which cannot have a crease. The limit $u$ is even constant, and this follows from two facts together.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item The sum $f_m$ is annihilated by the product of the operators $T+2\ell$ over all degrees $\ell$ that occur in it. In the limit this differential equation becomes algebraic. The function $H=u_x-iu_y$ satisfies $\prod_j(H^2+\gamma_j)=0$, where the numbers $\gamma_j\in[0,1]$ are the limits of the ratios $\ell/n$. So $H$ is zero or purely imaginary.
+\item We have $u(\bar z)=u(z)$. This is clear for a single $H_\ell$. For a sum with complex coefficients, cancellation between the terms could destroy the symmetry, and here the eigenvalues help. The term of degree $\ell$ is recovered from $f_m$ by the operator $\prod_{k\ne\ell}(T+2k)/(2k-2\ell)$, where $k$ runs through the other degrees. The denominators are at least $2$ in modulus. So a single term at $z$ is at most a fixed power of $n$ times the maximum of $|f_m|$ near $z$. Its modulus at $\bar z$ is the same, so this also bounds $f_m(\bar z)$. The power disappears in the limit, so $u(\bar z)\le u(z)$, hence equality.
+\end{enumerate}
+By (b), $H$ is real on the real axis, so by (a) it is zero there, and hence everywhere. This means that $T^kf_m$ is small compared with $n^kf_m$ for every $k\ge1$, again away from finitely many points. For the operator $S=\prod(I+T/(2\ell))$, taken over the degrees $\ell$ that occur in $f_m$ and are comparable to $n$, it follows that $Sf_m/f_m\to1$ on suitable circles. But $S$ annihilates exactly the terms of these degrees, and it multiplies the other terms by nonzero numbers. So the terms of the largest degrees are gone, and by Rouch\'e's theorem the number of zeros inside the circle is still the same.
+
+In Schmeisser's example $u_{2n-1}$ and $u_{2n}$ both converge to $\pi^{-1}\sin\pi z$, uniformly on every fixed disk. But the difference $u_{2n}-u_{2n-1}$ is $c_n(1+z^2/n^2)^n$ with $c_n=o(2^n n^{-n-r})$, and so it tends to $0$ faster than every power of $1/n$. By~(b) the Hermite polynomials do not allow such a strong cancellation. Figure~\ref{fig:cancellation} compares the two systems.
+
+\emph{Real zeros make a term small.} Suppose that a sum has at least $r$ zeros in a disk around $0$, but that after adding a term $c_\ell H_\ell$ of a higher degree than all others the new sum has fewer than $r$ zeros in a slightly larger disk. As in~(b), for fixed disks and fixed $r$ and $s$ the term is at most a power of its degree times the maximum of the new sum within a distance of order $1/\ell$. Since the new sum has fewer than $r$ zeros in the larger disk, this maximum is at most the modulus of the new sum at the point where we estimate the term, times a factor that we can control, as long as this point lies in this disk and is not close to its edge or to these zeros. But if $\ell$ is large, $H_\ell$ has many real zeros well inside the disk, and each of them lowers our bound for the term by a fixed factor on a circle between the two disks. Together these zeros outweigh the other factors. So the term is negligible on this circle, and by Rouch\'e's theorem both sums have equally many zeros inside it, a contradiction.
+
+For the explicit radius we have to compare the power of $\ell$ with the gain from the real zeros more carefully. For all $\ell\ge r+s$ we can use disks whose radius is about $r+s$ times a large number that depends only on $P$. There the power is at most $(C\ell/(r+s))^{C(r+s)}$, while $H_\ell$ has at least $c\sqrt{(r+s)\ell}$ zeros well inside, which give a factor $e^{-c\sqrt{(r+s)\ell}}$ if the ratio of the two radii is fixed. So the term is negligible as soon as $\ell$ exceeds a fixed multiple of $r+s$. We add these terms in groups, in the order of their degrees, and the disk has to grow a little for each group. We let it grow less and less, so that in total it grows by a bounded factor. This makes the gain weaker, but it is still enough. The lower degrees need a separate argument, and this leads to a disk whose radius is linear in $s$.
+
+\emph{For large $s$ the powers of $z$ decide.} We pass from the Hermite polynomials to powers by taking a mean: if $X$ is a normal random variable with mean $0$ and variance $\frac12$, then the mean of $H_n(z+X)$ is $(2z)^n$. We first remove the terms whose degree exceeds $Ls$, with a large fixed number $L$, as above, and then we take this mean. For large $s$ this second step does not change the number of zeros inside a circle whose distance from all zeros of the remaining sum is at least a fixed multiple of $s$. For powers the operator $f\mapsto f-zf'/N$ removes the term $z^N$. Fej\'er and Montel used it in a similar way. We fix $k$ and an open disk $D$ that contains $0$. Then we show for large $N$ and all $R>0$: if a polynomial $f\not\equiv0$ of degree at most $N$ has at most $k$ zeros in $RD$, then $f-zf'/N$ has at most $k$ zeros there, too, possibly after the disk shrinks a little. If we remove many terms in turn, the disk shrinks only when the bound for the number of zeros drops, and so at most $k$ times.
+
+Now suppose that for arbitrarily large $s$ there are sums with fewer than $r$ zeros in $sD$. After removing all terms above a fixed degree $M$ and changing the scale we are left with a problem that no longer contains $s$. Then we let $M\to\infty$, and in the limit we get a function $q(z)e^{\tau z}$ with a polynomial $q$ of degree at most $r-1$. If $P=\sum_{j=0}^rb_jH_j$, then the first $r+1$ coefficients of this function are the numbers $2^jb_j$, and this determines the possible values of $\tau$. They are the numbers $-1/\sigma$, where $\sigma$ runs through the nonzero zeros of the polynomial \eqref{eq:sigma} below. One of these $\sigma$ has to lie outside $D$, because all but at most $r-1$ zeros of the sums lie outside $sD$.
+
+\subsection{Precise results}
+Theorem~A is contained in Theorem~\ref{thm:linear} and Corollary~\ref{cor:constants} below. We begin with the existence of the disk, for a general system of polynomials with a differential equation of second order. Bochner classified such systems~\cite{Bochner1929}. Zeros are always counted with multiplicity. In the theorem $p$ is monic, which is no restriction, since we may divide $P$ by its leading coefficient.
+
+\begin{theorem}[Zeros in a disk]\label{thm:bochner-disk}
+Let $\{e_\ell\}_{\ell \ge 0}$ be a sequence of real polynomials with $\deg e_\ell = \ell$ satisfying
+\begin{equation}\label{eq:bochner-ode}
+T e_\ell = -\lambda_\ell e_\ell, \qquad T = A(z)\frac{d^2}{dz^2} + B_1(z)\frac{d}{dz},
+\end{equation}
+where $A, B_1 \in \mathbb{R}[z]$ are fixed real polynomials such that $A(x) > 0$ on some nonempty open real interval $I_0 \subset \mathbb{R}$, and the eigenvalues satisfy $0 \le \lambda_0 < \lambda_1 < \dots \to \infty$ with uniform spectral gap
+\begin{equation}\label{eq:spectral-gap}
+\inf_{\ell \ge 0} (\lambda_{\ell+1} - \lambda_\ell) \ge c > 0.
+\end{equation}
+Fix an integer $D \ge 1$, a real bound $B \ge 0$, and an integer $s \ge 0$. Then there exists a finite radius $R = R(\{e_\ell\}, D, B, s) > 0$ with the following property: for every monic polynomial $p \in \mathbb{C}[z]$ of degree $1 \le r \le D$ whose roots all lie in $\{|z| \le B\}$, every integer $0 \le t \le s$, every choice of indices $r < n_1 < \dots < n_t$, and arbitrary complex coefficients $c_1, \dots, c_t \in \mathbb{C}$, the polynomial
+\[
+F(z) = p(z) + \sum_{a=1}^t c_a e_{n_a}(z)
+\]
+has at least $r$ zeros in the open disk $\{|z| < R\}$, counted with multiplicity.
+\end{theorem}
+
+\begin{corollary}[Hermite, Laguerre, and Jacobi expansions]\label{cor:classical}
+The conclusion of Theorem~\ref{thm:bochner-disk} holds for each of the following classical orthogonal polynomial bases:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item Physicists' Hermite polynomials $H_\ell(z)$: $A(z) = 1$, $B_1(z) = -2z$, $\lambda_\ell = 2\ell$ (with $c = 2$ and $I_0 = \mathbb{R}$). In particular, taking $p(z) = z + \tfrac{1}{2}$ and $s = 2$ (and scaling by $2$) yields a uniform bounded disk---and hence a horizontal strip---containing a zero of every Hermite quadrinomial $1 + 2z + a H_n(z) + b H_m(z)$ ($2 \le n < m$, or with coincident/vanishing terms absorbed into $t \le 1$).
+\item Generalized Laguerre polynomials $L_\ell^{(\alpha)}(z)$ for any fixed $\alpha > -1$: $A(z) = z$, $B_1(z) = \alpha + 1 - z$, $\lambda_\ell = \ell$ (with $c = 1$ and $I_0 = (0,\infty)$).
+\item Jacobi polynomials $P_\ell^{(\alpha,\beta)}(z)$ for any fixed $\alpha, \beta > -1$: $A(z) = 1 - z^2$, $B_1(z) = \beta - \alpha - (\alpha + \beta + 2)z$, $\lambda_\ell = \ell(\ell + \alpha + \beta + 1)$ (with $\lambda_{\ell+1} - \lambda_\ell = 2\ell + \alpha + \beta + 2 \ge \alpha + \beta + 2 > 0$ and $I_0 = (-1,1)$), giving a new asymptotics-free proof of Schmeisser's bounded-disk theorem~\cite{Schmeisser1967,Schmeisser1972}.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}[Proof of Corollary~\ref{cor:classical}]
+All three families consist of real polynomials of exact degree $\ell$ satisfying~\eqref{eq:bochner-ode} with the stated $A$, $B_1$, and $\lambda_\ell$; see~\cite[Table~18.8.1]{DLMF} and~\cite{Szego1975}. In each case $A > 0$ on $I_0$, $\lambda_0 = 0$, and the spectral gap~\eqref{eq:spectral-gap} holds uniformly in $\ell$. Thus Theorem~\ref{thm:bochner-disk} applies directly.
+\end{proof}
+
+\begin{remark}[Which systems are covered]\label{rem:sign}
+Neither orthogonality nor real zeros are used in Theorem~\ref{thm:bochner-disk}. It also covers the Laguerre polynomials $L^{(\alpha)}_\ell$ with any real $\alpha$, and the Jacobi polynomials with any real $\alpha,\beta$ such that $\alpha+\beta>-2$. For example, $L^{(-5/2)}_2(z)=\tfrac12\bigl(z^2+z+\tfrac34\bigr)$ has two nonreal zeros. Conversely, \eqref{eq:bochner-ode} for $\ell=1$ and $\ell=2$ gives $\deg B_1\le1$ and $\deg A\le2$. With $A=a_2z^2+\cdots$ and $B_1=b_1z+\cdots$ a comparison of the leading coefficients gives $\lambda_\ell=-a_2\ell(\ell-1)-b_1\ell$, a polynomial in $\ell$ of degree one or two. Since $\lambda_\ell$ increases to infinity, $a_2\le0$ and $b_1<0$, and the gap condition holds automatically with $c=-b_1$. If $a_2<0$, then $A$ is positive somewhere only if it has two distinct real roots. So up to a real affine change of variable, a positive factor in $T$ and a nonzero factor for each $e_\ell$, the three families with these parameters are all the systems that Theorem~\ref{thm:bochner-disk} covers. The Bessel polynomials, another family in Bochner's classification~\cite{Bochner1929}, have $A(z)=-z^2\le0$. Their zeros are bounded, so Schmeisser's theorem covers them.
+\end{remark}
+
+For the Hermite polynomials we also have a local result. If $p$ has $j$ zeros near a real point, then the sum has at least $j$ zeros near this point when at most $s$ terms are added and all their degrees are large.
+
+\begin{theorem}[Zeros near a real point, Hermite polynomials]\label{thm:hermite-local}
+Fix integers $D \ge 1$ and $s \ge 0$, a real bound $B \ge 0$, a real center $x \in \mathbb{R}$, radii $0 < R_0 < R_1$, and an integer $1 \le j \le D$. There exists a threshold $N_0 = N_0(D, B, s, x, R_0, R_1) < \infty$ with the following property: for every monic polynomial $p \in \mathbb{C}[z]$ of degree $r \in \{j, \dots, D\}$ whose roots all lie in $\{|z| \le B\}$ and at least $j$ of whose roots (counted with multiplicity) lie in the closed disk $\{|z - x| \le R_0\}$, every $0 \le t \le s$, every choice of indices $N_0 \le n_1 < \dots < n_t$ with $n_1 > r$ (with the empty sum understood as $0$ when $t = 0$), and arbitrary complex coefficients $c_1, \dots, c_t \in \mathbb{C}$, the polynomial
+\[
+F(z) = p(z) + \sum_{a=1}^t c_a H_{n_a}(z)
+\]
+has at least $j$ zeros in the open disk $\{|z - x| < R_1\}$, counted with multiplicity.
+\end{theorem}
+
+\begin{corollary}[Localization around real zeros]\label{cor:real-zero}
+Fix $D \ge 1$, $B \ge 0$, $s \ge 0$, a real point $x_0 \in \mathbb{R}$, an integer $1 \le m_0 \le D$, and any radius $\varepsilon > 0$. Then for all sufficiently large $n_1$ (uniformly over the fixed parameters), every monic polynomial $p$ of degree $r \in \{m_0,\dots,D\}$ with all roots in $\{|z| \le B\}$ having a zero of multiplicity at least $m_0$ at $x_0$ retains at least $m_0$ zeros in $\{|z - x_0| < \varepsilon\}$ after adding any $\sum_{a=1}^t c_a H_{n_a}(z)$ with $t \le s$, $n_1 < \dots < n_t$, and $c_a \in \mathbb{C}$.
+\end{corollary}
+
+\begin{proof}[Proof of Corollary~\ref{cor:real-zero}]
+Apply Theorem~\ref{thm:hermite-local} with $x = x_0$, $j = m_0$, $R_0 = \varepsilon/2$, and $R_1 = \varepsilon$.
+\end{proof}
+
+\begin{remark}\label{rem:real-center}
+The center $x$ must be real. Let $p(z)=z-iy_0$ with $y_0>0$. All zeros of $H_n$ are real, so for every $n\ge2$ a large multiple $c\,H_n$ removes the zero near $iy_0$; see Corollary~\ref{cor:support}(ii).
+\end{remark}
+
+Theorem~\ref{thm:bochner-disk} gives no information on the size of the radius. For the three classical families we can say how it grows with the number of added terms. We put
+\begin{equation}\label{eq:K}
+K=1\ \text{ for }H_\ell,\qquad K=2+|\alpha|\ \text{ for }L^{(\alpha)}_\ell,\qquad K=2+|\alpha|+|\beta|\ \text{ for }P^{(\alpha,\beta)}_\ell .
+\end{equation}
+
+\begin{theorem}[Growth of the radius]\label{thm:linear}
+Let $\{e_\ell\}$ be the Hermite polynomials, the Laguerre polynomials $L^{(\alpha)}_\ell$ with $\alpha>-1$, or the Jacobi polynomials $P^{(\alpha,\beta)}_\ell$ with $\alpha,\beta>-1$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item Let $p$ be a monic polynomial of degree $r\ge1$ with all roots in $\{|z|\le B\}$, let $0\le t\le s$ and $r<n_1<\dots<n_t$, and let $c_1,\dots,c_t\in\mathbb C$. Then $p+\sum_{a=1}^tc_ae_{n_a}$ has at least $r$ zeros in the disk $\{|z|<R\}$ with
+\[
+R=2\cdot10^7\,r\,(r+B+K)(r+s+K).
+\]
+\item For every $r\ge1$ there are $B_0$ and $s_0$, depending only on $r$ and the family, such that for $B=B_0$ and every $s\ge s_0$ the statement in {\rm(i)} is false for all $R\le r+s$.
+\end{enumerate}
+\end{theorem}
+
+The factor $2\cdot10^7$ is far too large. For the Hermite polynomials and $P(z)=1+2z$, for example, the best radius is about $\frac12s$ for large $s$ (Corollary~\ref{cor:constants}), while (i) gives $5\cdot10^7(s+2)$. What matters is the order. If $B$ is large, a radius that serves all $p$ of degree $r$ with roots in $\{|z|\le B\}$ has to grow linearly in $s$, and linear growth is enough. For a single polynomial the smallest radius can grow more slowly, for example for $P=H_r$ (Corollary~\ref{cor:constants}). For $r=1$ the number $r+s$ in (ii) is also Fej\'er's sharp radius for $1+z$ and $s$ added powers of $z$. Part (i) contains Theorem~\ref{thm:bochner-disk} for the three classical families, but the proof of that theorem is different and needs no information on the zeros of the $e_\ell$.
+
+For the Hermite polynomials and large $s$ we can say, up to boundary cases, which regions $sK$ with a fixed closed set $K$ always contain at least $r$ zeros. In the rest of this section we call the polynomials
+\begin{equation}\label{eq:sum}
+P+\sum_{a=1}^tc_aH_{n_a},\qquad t\le s,\quad r<n_1<\dots<n_t,\quad c_1,\dots,c_t\in\mathbb C,
+\end{equation}
+the \emph{sums} for $P$ and $s$. For a set $E\subset\mathbb C$ we write $sE=\{sv:v\in E\}$.
+
+\begin{theorem}[The regions for large $s$]\label{thm:best}
+Let $P=\sum_{j=0}^rb_jH_j$ be a polynomial of degree $r\ge1$, and let $\sigma_1,\dots,\sigma_r$ be the zeros of the polynomial
+\begin{equation}\label{eq:sigma}
+\sum_{j=0}^r\frac{b_j}{(r-j)!}\,(2\sigma)^j .
+\end{equation}
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item Let $D_1,\dots,D_r$ be open disks such that $D_j$ contains $0$ and $\sigma_j$. There is $s_0$, which depends only on $P$ and these disks, such that for all $s\ge s_0$ every sum \eqref{eq:sum} has at least $r$ zeros in at least one of the disks $sD_1,\dots,sD_r$.
+\item Let $K\subset\mathbb C$ be a closed set. Suppose that $0\notin K$, or that for some $\sigma_j\ne0$ no closed disk and no closed half-plane that lies in $K$ contains both $0$ and $\sigma_j$. Then for all large $s$ there is a sum \eqref{eq:sum} with fewer than $r$ zeros in $sK$.
+\end{enumerate}
+\end{theorem}
+
+The polynomial \eqref{eq:sigma} has a simple origin. The functions $q(z)e^{\tau z}$ from Section~\ref{subsec:ideas}, with a polynomial $q$ of degree less than $r$, are the limits that we get from sums with too few zeros, and our examples are modeled on them. The first $r+1$ coefficients of such a limit are the numbers $2^jb_j$, so the coefficient of $z^r$ in $e^{-\tau z}\sum_j2^jb_jz^j$ has to vanish. For $\tau=0$ it is $2^rb_r\ne0$, and for $\tau=-1/\sigma$ it vanishes if and only if $\sigma$ is a zero of \eqref{eq:sigma}. The closed disks and half-planes in (ii) come from convex sets in the coordinate $1/z$.
+
+The disks in (i) may all be the same. So an open disk $D$ that contains $0,\sigma_1,\dots,\sigma_r$ is large enough: for large $s$ every sum has at least $r$ zeros in $sD$. By (ii) this is false for every closed disk that does not contain all of these points. For other regions, such as the strip, it helps that each $\sigma_j$ needs only a disk of its own.
+
+\begin{corollary}[Exact constants]\label{cor:constants}
+Let $P$ and $\sigma_1,\dots,\sigma_r$ be as in Theorem~\ref{thm:best}.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item Let $h_s(P)$ be the infimum of all $h\ge0$ such that every sum \eqref{eq:sum} has at least $r$ zeros in the strip $\{|\im z|\le h\}$. Then
+\[
+\lim_{s\to\infty}\frac{h_s(P)}s=\max_{1\le j\le r}\eta(\sigma_j),\qquad
+\eta(\sigma)=\begin{cases}|\im\sigma|&\text{if }|\im\sigma|\ge|\re\sigma|,\\[2pt]\dfrac{|\sigma|^2}{2|\re\sigma|}&\text{if }|\im\sigma|<|\re\sigma| .\end{cases}
+\]
+\item Let $\varrho_s(P)$ be the infimum of all $\varrho\ge0$ such that every sum \eqref{eq:sum} has at least $r$ zeros in the disk $\{|z|\le\varrho\}$. Then
+\[
+\lim_{s\to\infty}\frac{\varrho_s(P)}s=\max_{1\le j\le r}|\sigma_j| .
+\]
+\end{enumerate}
+\end{corollary}
+
+Both infima are attained, since each sum has only finitely many zeros. So $h_s(P)$ and $\varrho_s(P)$ are the half-width of the smallest closed strip around the real axis and the radius of the smallest closed disk around $0$ that contain at least $r$ zeros of every sum. If $P$ is not a multiple of $H_r$, then not all $\sigma_j$ are $0$, and part (i) gives, to leading order, the growth of the strip in Specht's question. For $P=H_r$ it says only that $h_s(P)$ is small compared with $s$. The number $\eta(\sigma)$ is the half-width of the smallest strip around the real axis that contains a closed disk (a point if $\sigma=0$) with $0$ and $\sigma$ in it. (No narrower strip does. Otherwise Theorem~\ref{thm:best}(i) for $P(z)=z-\sigma$ would give a smaller limit in part~(i).) For real $\sigma$ it is $\frac12|\sigma|$. For $P=H_2-8$, for example, we get $\sigma_{1,2}=\pm1$, and the limits are $\frac12$ for the strip and $1$ for the disk.
+
+For $P(z)=z-x$ the polynomial \eqref{eq:sigma} is $\sigma-x$. So for polynomials of degree one a disk is large enough, up to the boundary, if and only if it contains $0$ and $x$, and the smallest closed disk with these points has the segment from $0$ to $x$ as a diameter. For $P(z)=1+2z$, which has the zero $x=-\frac12$, we write $h_s$ and $\varrho_s$ for the numbers in Corollary~\ref{cor:constants}. Then $h_s/s\to\frac14$ and $\varrho_s/s\to\frac12$, while Theorem~\ref{thm:linear} gives $h_s\le\varrho_s\le5\cdot10^7(s+2)$ for all $s\ge1$.
+
+We prove part~(i) of Theorem~\ref{thm:best} by a reduction to the powers of $z$. For them we obtain the whole theorem, too.
+
+\begin{theorem}[The powers of $z$]\label{thm:powers}
+Let $P(z)=\sum_{j=0}^ra_jz^j$ be a polynomial of degree $r\ge1$, and let $\sigma_1,\dots,\sigma_r$ be the zeros of the polynomial $\sum_{j=0}^r\frac{a_j}{(r-j)!}\,\sigma^j$. Then Theorem~\ref{thm:best} and Corollary~\ref{cor:constants} hold for these numbers $\sigma_j$ and for the sums $P+\sum_{a=1}^tc_az^{n_a}$ in place of \eqref{eq:sum}.
+\end{theorem}
+
+For $r=1$ and $P(z)=z-x$ the statement on disks is due to Fej\'er, who proved it for every $s$: the polynomial $z-x+\sum_{a=1}^sc_az^{n_a}$ has a zero in every closed disk that contains $0$ and $(s+1)x$~\cite[pp.~119--120, 126--127]{Fejer1917}. For general $P$ Montel asked for the exact radius~\cite[p.~23]{Montel1923}. For $P(z)=a_0+a_rz^r$ it is $\bigl(\binom{r+s}r|a_0/a_r|\bigr)^{1/r}$. Montel proved this for $r=2$~\cite[pp.~12--16]{Montel1923}, Van Vleck for every $r$ if all added degrees are at most $r+s$~\cite[p.~114]{VanVleck1925}, and Biernacki in general~\cite{Biernacki1927}; see~\cite[p.~26]{Dieudonne1938}. Divided by $s$, this radius tends to $\max_j|\sigma_j|$, in agreement with Theorem~\ref{thm:powers}, which gives the radius for every $P$ to leading order for large $s$. If $P$ has three or more nonzero coefficients, we know of no earlier result of this kind. For sums without gaps, Van Vleck gave an explicit upper bound for every $P$~\cite[p.~115]{VanVleck1925}, and the order of growth was known~\cite[p.~24]{Dieudonne1938}.
+
+The next theorem contains Theorem~\ref{thm:hermite-local}. It holds for all systems of Theorem~\ref{thm:bochner-disk} and gives a rate. Near $x$ the distance between neighboring zeros of $e_n$ is of order $1/\sqrt{\lambda_n}$. For $n=n_1$ the disk grows by this amount, up to a constant and the factor $\log n_1$. Another proof of Theorem~\ref{thm:hermite-local}, by estimates for the Hermite polynomials, is in Appendix~\ref{sec:hermite-local}.
+
+\begin{theorem}[Zeros near real points]\label{thm:rate}
+Let $\{e_\ell\}$, $A$ and $\lambda_\ell$ be as in Theorem~\ref{thm:bochner-disk}, and let $x\in\mathbb R$ with $A(x)>0$. Fix integers $D,s\ge1$ and a radius $R_0>0$. There are constants $C$ and $N_0$, depending only on the system, $x$, $D$, $s$ and $R_0$, with the following property. Let $p$ be a nonzero polynomial of degree at most $D$ that has at least $j\ge1$ zeros in $\{|z-x|\le R_0\}$, let $1\le t\le s$ and $N_0\le n_1<\dots<n_t$, and let $c_1,\dots,c_t\in\mathbb C$. Then $p+\sum_{a=1}^t c_ae_{n_a}$ has at least $j$ zeros in the disk
+\[
+|z-x|<R_0+C\,\frac{\log n_1}{\sqrt{\lambda_{n_1}}} .
+\]
+\end{theorem}
+
+\begin{corollary}\label{cor:support}
+Let $\Sigma=\mathbb R$ for the Hermite polynomials, $\Sigma=[0,\infty)$ for the Laguerre polynomials with $\alpha>-1$, and $\Sigma=[-1,1]$ for the Jacobi polynomials with $\alpha,\beta>-1$. Let $p$ be a polynomial of degree $r\ge1$ with a zero of multiplicity $\mu$ at $a\in\mathbb C$, and let $s\ge1$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item If $a\in\Sigma$, then for every $\varepsilon>0$ there is $N_0$ such that adding at most $s$ basis polynomials of degrees at least $N_0$, with any complex coefficients, leaves at least $\mu$ zeros in $\{|z-a|<\varepsilon\}$.
+\item If $a\notin\Sigma$ and $0<\varepsilon<\dist(a,\Sigma)$, then for every $n>r$ there is $c\in\mathbb C$ such that $p+c\,e_n$ has no zero in $\{|z-a|\le\varepsilon\}$.
+\end{enumerate}
+\end{corollary}
+
+\section{Proof of Theorem~\ref{thm:bochner-disk}}\label{sec:bochner-proof}
+
+This proof needs no information on the zeros of the $e_\ell$, and it covers all systems in Theorem~\ref{thm:bochner-disk} at once. Sections~\ref{sec:rates} and~\ref{sec:exact} do not depend on it.
+
+Throughout this section, let $\{e_\ell\}_{\ell \ge 0}$, $T = A(z) \partial_z^2 + B_1(z) \partial_z$ (where $\partial_z := \frac{d}{dz}$), $I_0$, $\lambda_\ell$, and $c > 0$ satisfy the hypotheses of Theorem~\ref{thm:bochner-disk}. Note that $\deg e_0 = 0$ implies $T e_0 = 0$, so $\lambda_0 = 0$.
+
+\subsection{Removing the terms with the largest eigenvalues}\label{subsec:group-filter}
+
+The core of the proof is the following lemma. If the sums $f_m$ have fewer than $r$ zeros in every fixed disk, then the same is true after we remove all terms whose eigenvalues are comparable to the largest one.
+
+\begin{lemma}[Removing the top terms]\label{lem:group-filter}
+Fix integers $1 \le r \le D$ and $1 \le M \le D + s + 1$. Let $\{f_m\}_{m \ge 1}$ be a sequence of polynomials of the form
+\[
+f_m(z) = \sum_{j=1}^M a_{m,j} e_{\nu_{m,j}}(z), \qquad a_{m,j} \in \mathbb{C} \setminus \{0\}, \quad 0 \le \nu_{m,1} < \nu_{m,2} < \dots < \nu_{m,M},
+\]
+such that:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item the fixed index $r$ belongs to $\{\nu_{m,1}, \dots, \nu_{m,M}\}$ for every $m \ge 1$;
+\item the largest eigenvalue $\Lambda_m := \lambda_{\nu_{m,M}}$ satisfies $\Lambda_m \to \infty$ as $m \to \infty$;
+\item for every fixed radius $\rho > 0$, $f_m$ has at most $r - 1$ zeros in $\{|z| < \rho\}$ (counted with multiplicity) for all sufficiently large $m$.
+\end{enumerate}
+Pass to a subsequence along which the position $j^* \in \{1,\dots,M\}$ satisfying $\nu_{m, j^*} = r$ is constant and the limits $\gamma_j := \lim_{m \to \infty} \lambda_{\nu_{m,j}} / \Lambda_m \in [0,1]$ exist for every $j = 1,\dots,M$, and set
+\[
+J := \{j \in \{1,\dots,M\} : \gamma_j > 0\} \neq \emptyset, \qquad
+S_m := \prod_{j \in J} \left(I + \frac{1}{\lambda_{\nu_{m,j}}} T\right).
+\]
+(Since $\nu_{m,1} \le r$ implies $\gamma_1 = 0$, we have $1 \notin J$, so $\nu_{m,j} \ge 1$ and $\lambda_{\nu_{m,j}} \ge \lambda_1 > 0$ for every $j \in J$ and every $m \ge 1$.) Then:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item The fixed index $r$ has limiting ratio $\gamma_{j^*} = 0$, so $j^* \notin J$.
+\item Applying $S_m$ to $f_m$ annihilates the term $a_{m,j} e_{\nu_{m,j}}$ for every $j \in J$ and multiplies it for every $j \notin J$ by the nonzero number $\prod_{i \in J} (1 - \lambda_{\nu_{m,j}}/\lambda_{\nu_{m,i}})$, so that $S_m f_m$ has $M - |J|$ terms, among them a nonzero multiple of $e_r$.
+\item For every fixed radius $\rho > 0$, $S_m f_m$ has at most $r - 1$ zeros in $\{|z| < \rho\}$ (counted with multiplicity) for all sufficiently large $m$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Because $r$ is fixed and $\Lambda_m \to \infty$, we have $\lambda_r / \Lambda_m \to 0$. Thus the position $j^* \in \{1,\dots,M\}$ satisfying $\nu_{m, j^*} = r$ has $\gamma_{j^*} = 0$ and therefore $j^* \notin J$, proving (a). Since $T e_\ell = -\lambda_\ell e_\ell$, the operator $I + \lambda_{\nu_{m,i}}^{-1} T$ multiplies $e_{\nu_{m,j}}$ by $1 - \lambda_{\nu_{m,j}}/\lambda_{\nu_{m,i}}$, which vanishes for $j = i$ and is nonzero for $j \neq i$ by the strict monotonicity of $\{\lambda_\ell\}$. This proves (b), and also ensures that $f_m \not\equiv 0$ for every $m$ (since $a_{m,j^*} \neq 0$ and the basis $\{e_\ell\}$ is linearly independent).
+
+The proof of (c) has five steps. We show that $f_m$ grows at most like $\exp(CK_m)$, where $K_m=\sqrt{\Lambda_m}$ (Step~1). Since $f_m$ has few zeros, the functions $K_m^{-1}\log|f_m|$ then converge along a subsequence, away from finitely many points, to a harmonic function $u$ (Step~2). The function $u$ is symmetric with respect to the real axis, because single terms can be recovered from $f_m$ (Step~3), and with the differential equation it follows that $u$ is constant (Step~4). Hence $S_mf_m/f_m\to1$, and Rouch\'e's theorem gives (c) (Step~5).
+
+Suppose for contradiction that along a further subsequence (still indexed by $m$) there is a fixed radius $\rho_0 > 0$ such that $S_m f_m$ has at least $r$ zeros in $\{|z| < \rho_0\}$ for every $m$. Choose a real point $x_0 \in I_0$ (so $A(x_0) > 0$) and a radius $R_* > 0$ large enough that the closed disk $\{|z| \le \rho_0\}$ is contained strictly inside the open disk
+\[
+G := \{z \in \mathbb{C} : |z - x_0| < R_*\}.
+\]
+By hypothesis~(iii), $f_m$ has at most $r - 1$ zeros in $G$ for all sufficiently large $m$. Set $K_m := \sqrt{\Lambda_m} \to \infty$; without loss of generality, $K_m \ge 1$ for all $m$.
+
+\medskip
+\noindent\textbf{Step 1: Growth of $f_m$.}
+Consider the linear differential operator of fixed order $b := 2M$,
+\begin{equation}\label{eq:annihilator}
+L_m := \prod_{j=1}^M \left(\frac{1}{K_m^2} T + \frac{\lambda_{\nu_{m,j}}}{\Lambda_m} I\right).
+\end{equation}
+Since $K_m^2 = \Lambda_m$ and $T e_{\nu_{m,j}} = -\lambda_{\nu_{m,j}} e_{\nu_{m,j}}$, we have $L_m f_m \equiv 0$. Write $\mathcal{D}_m := K_m^{-1} \frac{d}{dz}$, so that
+\[
+\frac{1}{K_m^2} T = A(z) \mathcal{D}_m^2 + \frac{1}{K_m} B_1(z) \mathcal{D}_m.
+\]
+Expanding the product~\eqref{eq:annihilator} in powers of $\mathcal{D}_m$, every commutation of $\mathcal{D}_m$ past a polynomial coefficient differentiates that coefficient and introduces a factor of $K_m^{-1}$. Therefore
+\begin{equation}\label{eq:L-expanded}
+L_m = A(z)^M \mathcal{D}_m^b + \sum_{k=0}^{b-1} C_{m,k}(z) \mathcal{D}_m^k,
+\end{equation}
+where the polynomials $C_{m,k}(z)$ have uniformly bounded degrees and uniformly bounded coefficients as $m \to \infty$ (since $\lambda_{\nu_{m,j}}/\Lambda_m \in [0,1]$ and $K_m \ge 1$). More precisely, collecting all terms without $K_m^{-1}$ factors yields
+\begin{equation}\label{eq:L-symbol-split}
+L_m = \sum_{k=0}^M \sigma_{M-k}\!\left(\frac{\lambda_{\nu_{m,1}}}{\Lambda_m},\dots,\frac{\lambda_{\nu_{m,M}}}{\Lambda_m}\right) A(z)^k \mathcal{D}_m^{2k}
++ \frac{1}{K_m} \sum_{l=0}^{b-1} Q_{m,l}(z) \mathcal{D}_m^l,
+\end{equation}
+where $\sigma_k$ denotes the $k$-th elementary symmetric polynomial (with $\sigma_0 = 1$) and the polynomials $Q_{m,l}$ have uniformly bounded degrees and coefficients.
+
+Because $A(x_0) \neq 0$, the point $x_0$ is an ordinary point of the order-$b$ homogeneous linear ODE $L_m y = 0$. Since $f_m \not\equiv 0$ (as $r \in \{\nu_{m,1},\dots,\nu_{m,M}\}$), uniqueness for linear ODEs at an ordinary point guarantees that the initial jet $(f_m(x_0), f_m'(x_0), \dots, f_m^{(b-1)}(x_0))$ is nonzero. Rescaling $f_m$ by a positive scalar (which leaves all zeros of $f_m$ and $S_m f_m$, as well as $S_m f_m / f_m$, unchanged), we normalize
+\begin{equation}\label{eq:jet-norm}
+\max_{0 \le j < b} \frac{|f_m^{(j)}(x_0)|}{K_m^j} = 1.
+\end{equation}
+
+Let $\mathcal{Z}_A := \{z \in \mathbb{C} : A(z) = 0\}$, which is finite and does not contain $x_0$. Dividing $L_m f_m = 0$ by $A(z)^M$ on $\mathbb{C} \setminus \mathcal{Z}_A$ gives a monic equation in $\mathcal{D}_m$ whose coefficients are uniformly bounded on every compact subset $Q \subset \mathbb{C} \setminus \mathcal{Z}_A$. Equivalently, the scaled jet vector
+\[
+Y_m(z) := \bigl(f_m(z), \, K_m^{-1} f_m'(z), \, \dots, \, K_m^{-(b-1)} f_m^{(b-1)}(z)\bigr)^{\mathsf{T}}
+\]
+satisfies the first-order system $Y_m'(z) = K_m \mathcal{M}_m(z) Y_m(z)$, with $\|Y_m(x_0)\|_\infty = 1$ and matrix norm bound $\sup_{z \in Q} \|\mathcal{M}_m(z)\|_\infty \le C_Q$ independent of $m$.
+
+For any fixed circle $\Gamma_\rho = \{|z - x_0| = \rho\}$ disjoint from $\mathcal{Z}_A$, join $x_0$ to a point of $\Gamma_\rho$ by a fixed piecewise smooth path $\gamma \subset \mathbb{C} \setminus \mathcal{Z}_A$ of finite length. On the compact set $Q = \gamma \cup \Gamma_\rho \subset \mathbb{C} \setminus \mathcal{Z}_A$, Gr\"onwall's inequality along $\gamma$ and then around $\Gamma_\rho$ yields a constant $C_\rho > 0$ independent of $m$ such that
+\begin{equation}\label{eq:exp-upper}
+|f_m(z)| \le \|Y_m(z)\|_\infty \le \exp(C_\rho K_m) \qquad \text{for all } z \in \Gamma_\rho.
+\end{equation}
+Since $f_m$ is entire, the maximum modulus principle extends~\eqref{eq:exp-upper} to the entire closed disk $\{|z - x_0| \le \rho\}$, even if zeros of $A$ lie in its interior.
+
+We also obtain a uniform local lower bound near $x_0$. For any fixed $\delta > 0$, let $j_0 \in \{0,\dots,b-1\}$ be an index attaining the maximum in~\eqref{eq:jet-norm}, so that $|f_m^{(j_0)}(x_0)| = K_m^{j_0}$. By Cauchy's derivative inequality on $\{|z - x_0| \le \delta\}$ and $K_m \ge 1$,
+\begin{equation}\label{eq:cauchy-lower}
+\sup_{|z - x_0| \le \delta} |f_m(z)|
+\ge \frac{\delta^{j_0}}{j_0!}\, |f_m^{(j_0)}(x_0)|
+= \frac{(\delta K_m)^{j_0}}{j_0!}
+\ge \frac{\min(1, \delta^{b-1})}{(b-1)!} > 0.
+\end{equation}
+
+\medskip
+\noindent\textbf{Step 2: Convergence to a harmonic function.}
+Passing to a subsequence, the number $q \le r - 1$ of zeros of $f_m$ in $G$ (counted with multiplicity) is constant, and their positions converge in $\overline{G}$ to a finite set $E \subset \overline{G}$ of cardinality at most $q$. Let $Z_m$ be the monic polynomial of degree $q$ whose zeros (with multiplicity) are the zeros of $f_m$ in $G$ (with $Z_m \equiv 1$ if $q = 0$). Then $f_m / Z_m$ is holomorphic and nonvanishing on $G$, so
+\[
+u_m(z) := \frac{1}{K_m} \log\left|\frac{f_m(z)}{Z_m(z)}\right|
+\]
+is harmonic on $G$.
+
+The sequence $\{u_m\}$ is locally uniformly bounded above on $G$. Indeed, given any compact $Q \subset G$, choose $\rho < R_*$ such that $Q \subset \{|z - x_0| < \rho\}$ and the circle $\Gamma_\rho = \{|z - x_0| = \rho\}$ avoids the finite set $E \cup \mathcal{Z}_A$. On $\Gamma_\rho$, $|Z_m|$ is uniformly bounded below by a positive constant $\eta_\rho > 0$ for all large $m$, while $|f_m| \le \exp(C_\rho K_m)$ by~\eqref{eq:exp-upper}. Hence $u_m \le C_\rho + K_m^{-1}\log(1/\eta_\rho) \le C_\rho + 1$ on $\Gamma_\rho$ for all sufficiently large $m$, and therefore on $Q$ by the maximum principle for harmonic functions.
+
+Applying Harnack's compactness principle to the nonnegative harmonic functions $C_{\rho_n} + 1 - u_m$ (for $m \ge m_0(n)$) along a countable exhaustion of $G$ by nested concentric subdisks $\{|z - x_0| < \rho_n\} \uparrow G$ whose bounding circles $\Gamma_{\rho_n}$ avoid $E \cup \mathcal{Z}_A$, and extracting a diagonal subsequence, either $u_m \to -\infty$ locally uniformly on $G$, or $u_m \to u$ locally uniformly on $G$ for a harmonic function $u : G \to \mathbb{R}$. The first alternative is impossible: for a fixed $0 < \delta < R_*$, we have $|Z_m(z)| \le (2R_*)^q$ on $\{|z - x_0| \le \delta\}$, so $u_m \to -\infty$ uniformly there would force $\sup_{|z - x_0| \le \delta} |f_m(z)| = \sup_{|z - x_0| \le \delta} |Z_m(z)| e^{K_m u_m(z)} \to 0$, contradicting~\eqref{eq:cauchy-lower}. Thus $u_m \to u$ locally uniformly on $G$. Since $Z_m$ is uniformly bounded above and away from zero on compact subsets of $G \setminus E$, it follows that
+\begin{equation}\label{eq:log-limit}
+\frac{1}{K_m} \log |f_m(z)| \longrightarrow u(z) \qquad \text{locally uniformly on } G \setminus E.
+\end{equation}
+
+\medskip
+\noindent\textbf{Step 3: Symmetry of $u$.}
+For each $j \in \{1,\dots,M\}$, define the operator that recovers the term of index $\nu_{m,j}$ from $f_m$:
+\[
+P_{m,j} := \prod_{\substack{1 \le i \le M \\ i \neq j}} \frac{T + \lambda_{\nu_{m,i}} I}{\lambda_{\nu_{m,i}} - \lambda_{\nu_{m,j}}}.
+\]
+Then $P_{m,j} f_m = a_{m,j} e_{\nu_{m,j}}$. Each denominator satisfies $|\lambda_{\nu_{m,i}} - \lambda_{\nu_{m,j}}| \ge c > 0$ by~\eqref{eq:spectral-gap}, and each factor $T + \lambda_{\nu_{m,i}} I$ has coefficients bounded by $C_Q (1 + \Lambda_m)$ on any compact $Q \subset G$ (since $0 \le \lambda_{\nu_{m,i}} \le \Lambda_m$). Expanding the product of $M - 1$ factors gives a differential operator of order at most $b - 2$ with coefficients bounded by $C_{Q,M}(1 + \Lambda_m)^{M-1}$ on $Q$. Hence, for any $z \in Q$ and any $\varepsilon > 0$ with $\{|w - z| \le \varepsilon\} \subset G$, Cauchy's derivative inequalities yield
+\begin{equation}\label{eq:proj-bound}
+|a_{m,j} e_{\nu_{m,j}}(z)| = |(P_{m,j} f_m)(z)| \le C_{Q,M,\varepsilon} (1 + \Lambda_m)^{M-1} \sup_{|w - z| \le \varepsilon} |f_m(w)|.
+\end{equation}
+Because every basis polynomial $e_\ell$ has real coefficients, we have $|e_\ell(\bar{z})| = |e_\ell(z)|$ and therefore $|a_{m,j} e_{\nu_{m,j}}(\bar{z})| = |a_{m,j} e_{\nu_{m,j}}(z)|$ regardless of the argument of $a_{m,j} \in \mathbb{C}$. Summing~\eqref{eq:proj-bound} over $j = 1,\dots,M$ gives
+\begin{equation}\label{eq:reflected-bound}
+|f_m(\bar{z})| \le \sum_{j=1}^M |a_{m,j} e_{\nu_{m,j}}(\bar{z})|
+= \sum_{j=1}^M |a_{m,j} e_{\nu_{m,j}}(z)|
+\le M C_{Q,M,\varepsilon} (1 + \Lambda_m)^{M-1} \sup_{|w - z| \le \varepsilon} |f_m(w)|.
+\end{equation}
+
+Since $x_0 \in \mathbb{R}$, the disk $G$ is symmetric under complex conjugation. Set $E^* := \{\bar{w} : w \in E\}$ and let $z \in G \setminus (E \cup E^*)$, so that both $z$ and $\bar{z}$ belong to $G \setminus E$, and choose $\varepsilon > 0$ small enough that $\{|w - z| \le \varepsilon\} \subset G \setminus E$. Taking logarithms in~\eqref{eq:reflected-bound} and dividing by $K_m$, the polynomial prefactor contributes $K_m^{-1} \log\bigl(M C_{Q,M,\varepsilon}(1 + K_m^2)^{M-1}\bigr) \to 0$. Passing to the limit $m \to \infty$ using~\eqref{eq:log-limit} gives
+\[
+u(\bar{z}) \le \sup_{|w - z| \le \varepsilon} u(w).
+\]
+Letting $\varepsilon \downarrow 0$ and using continuity of $u$ yields $u(\bar{z}) \le u(z)$ for every $z \in G \setminus (E \cup E^*)$. Interchanging $z$ and $\bar{z}$ gives $u(\bar{z}) = u(z)$ on $G \setminus (E \cup E^*)$, and continuity extends the identity $u(\bar{z}) = u(z)$ to all $z \in G$.
+
+\medskip
+\noindent\textbf{Step 4: The function $u$ is constant.}
+Define the holomorphic function $H := 2 \frac{\partial u}{\partial z} = u_x - i u_y$ on $G$. On any open set $U \Subset G \setminus E$, $f_m$ is zero-free for large $m$, so interior derivative estimates for the harmonic convergence~\eqref{eq:log-limit} give
+\[
+\frac{f_m'(z)}{K_m f_m(z)} = 2 \frac{\partial}{\partial z}\!\left(\frac{1}{K_m} \log |f_m(z)|\right) \longrightarrow H(z) \qquad \text{locally uniformly on } G \setminus E.
+\]
+We claim by induction on $l \ge 0$ that
+\begin{equation}\label{eq:ratio-powers}
+R_{m,l}(z) := \frac{f_m^{(l)}(z)}{K_m^l f_m(z)} \longrightarrow H(z)^l \qquad \text{locally uniformly on } G \setminus E.
+\end{equation}
+The cases $l = 0, 1$ are established. For the inductive step, differentiating $R_{m,l}$ yields
+\[
+R_{m,l+1} = \frac{1}{K_m} R_{m,l}' + R_{m,l} \cdot \frac{f_m'}{K_m f_m}.
+\]
+On any compact $Q \subset G \setminus E$, local uniform convergence $R_{m,l} \to H^l$ on a slightly larger compact neighborhood in $G \setminus E$ implies via Cauchy's estimate that $R_{m,l}'$ is uniformly bounded on $Q$, so $K_m^{-1} R_{m,l}' \to 0$ uniformly on $Q$. Hence $R_{m,l+1} \to H^l \cdot H = H^{l+1}$ uniformly on $Q$, proving~\eqref{eq:ratio-powers}.
+
+Now divide the identity $L_m f_m = 0$ by $f_m$ on $G \setminus E$ using the expansion~\eqref{eq:L-symbol-split}:
+\[
+\sum_{k=0}^M \sigma_{M-k}\!\left(\frac{\lambda_{\nu_{m,1}}}{\Lambda_m},\dots,\frac{\lambda_{\nu_{m,M}}}{\Lambda_m}\right) A(z)^k R_{m,2k}(z)
++ \frac{1}{K_m} \sum_{l=0}^{b-1} Q_{m,l}(z) R_{m,l}(z) = 0.
+\]
+Letting $m \to \infty$ via~\eqref{eq:ratio-powers} and $\lambda_{\nu_{m,j}}/\Lambda_m \to \gamma_j$ yields
+\[
+\sum_{k=0}^M \sigma_{M-k}(\gamma_1,\dots,\gamma_M) A(z)^k H(z)^{2k}
+= \prod_{j=1}^M \bigl(A(z) H(z)^2 + \gamma_j\bigr) = 0 \qquad (z \in G \setminus E).
+\]
+By continuity, this holomorphic identity holds throughout $G$.
+
+Restrict to a nonempty open real interval $I_1 \subset G \cap I_0$ containing $x_0$. Since $u(\bar{z}) = u(z)$ on $G$, we have $u_y(x) = 0$ on $I_1$, so $H(x) = u_x(x) \in \mathbb{R}$ for all $x \in I_1$. Because $A(x) > 0$ on $I_1$ and every $\gamma_j \ge 0$ (with the factor $\gamma_{j^*} = 0$ always present by part~(a)), every factor satisfies $A(x) H(x)^2 + \gamma_j \ge 0$, and the product vanishes at $x \in I_1$ only if $H(x) = 0$. Therefore $H \equiv 0$ on $I_1$, and by the identity theorem $H \equiv 0$ throughout $G$.
+
+\medskip
+\noindent\textbf{Step 5: Conclusion.}
+Since $H \equiv 0$ on $G$,~\eqref{eq:ratio-powers} gives $R_{m,l} \to 0$ locally uniformly on $G \setminus E$ for every $l \ge 1$. Because $T = A \partial_z^2 + B_1 \partial_z$ has no zeroth-order term, expanding $(K_m^{-2} T)^k$ for any integer $k \ge 1$ yields a linear combination of $\mathcal{D}_m^l$ ($1 \le l \le 2k$) with coefficients that are polynomials in $z$ and $K_m^{-1}$ uniformly bounded on compact sets. Consequently,
+\[
+\frac{(K_m^{-2} T)^k f_m}{f_m} \longrightarrow 0 \qquad \text{locally uniformly on } G \setminus E \quad (k \ge 1).
+\]
+Writing $S_m$ as
+\[
+S_m = \prod_{j \in J} \left(I + \frac{\Lambda_m}{\lambda_{\nu_{m,j}}}\, \frac{T}{K_m^2}\right)
+= I + \sum_{k=1}^{|J|} \alpha_{m,k} \left(\frac{T}{K_m^2}\right)^k,
+\]
+the scalar coefficients $\alpha_{m,k}$ stay uniformly bounded as $m \to \infty$ because $\Lambda_m / \lambda_{\nu_{m,j}} \to 1/\gamma_j < \infty$ for every $j \in J$. Therefore
+\[
+\frac{(S_m f_m)(z)}{f_m(z)} \longrightarrow 1 \qquad \text{locally uniformly on } G \setminus E.
+\]
+
+Since $\{|z| \le \rho_0\} \subset G$ and $E$ is finite, we may choose a circle $\Gamma_* = \{|z - x_0| = \rho_*\} \subset G \setminus E$ enclosing $\{|z| \le \rho_0\}$. For sufficiently large $m$, $|S_m f_m(z) - f_m(z)| < |f_m(z)|$ holds everywhere on $\Gamma_*$ (with $f_m$ zero-free on $\Gamma_*$). By Rouch\'e's theorem, $f_m$ and $S_m f_m$ have the same number of zeros inside $\Gamma_*$. Since $S_m f_m$ has at least $r$ zeros in $\{|z| < \rho_0\} \subset \{|z - x_0| < \rho_*\} \subset G$, $f_m$ must have at least $r$ zeros in $G$, contradicting that $f_m$ has at most $r - 1$ zeros in $G$. This establishes~(c).
+\end{proof}
+
+\subsection{The remaining terms}\label{subsec:final-block}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bochner-disk}]
+Suppose for contradiction that Theorem~\ref{thm:bochner-disk} fails. Then there exists a sequence of polynomials
+\[
+F_m(z) = p_m(z) + \sum_{a=1}^{t_m} c_{m,a} e_{n_{m,a}}(z)
+\]
+with $p_m$ monic of degree $1 \le r_m \le D$ having all roots in $\{|z| \le B\}$, $0 \le t_m \le s$, $r_m < n_{m,1} < \dots < n_{m,t_m}$, and $c_{m,a} \in \mathbb{C}$, such that for every fixed radius $\rho > 0$, $F_m$ has at most $r_m - 1$ zeros in $\{|z| < \rho\}$ for all sufficiently large $m$.
+
+Passing to a subsequence, we may fix $r_m = r \in \{1,\dots,D\}$. Expanding $p_m$ in the basis $\{e_0,\dots,e_r\}$, the coefficient of $e_r$ is the fixed nonzero constant $1/\lc(e_r)$ (independent of $m$), while the coefficients of $e_0,\dots,e_{r-1}$ are uniformly bounded in terms of $B$, $r$, and $\{e_0,\dots,e_r\}$. Write
+\[
+F_m(z) = \sum_{\ell \in \mathcal{I}_m} a_{m,\ell} e_\ell(z), \qquad a_{m,\ell} \neq 0,
+\]
+so that $r \in \mathcal{I}_m$ for every $m$ and $1 \le |\mathcal{I}_m| \le r + 1 + s \le D + s + 1$. Passing to a subsequence, fix the number of terms $M := |\mathcal{I}_m|$.
+
+We now iterate Lemma~\ref{lem:group-filter}. Starting with $f_m^{(0)} := F_m$, as long as the largest eigenvalue that occurs in $f_m^{(k)}$ is unbounded, pass to a subsequence on which it tends to $\infty$ and apply Lemma~\ref{lem:group-filter} to produce $f_m^{(k+1)} := S_m^{(k)} f_m^{(k)}$, which has fewer terms, still contains a nonzero multiple of $e_r$, and still has at most $r - 1$ zeros in every fixed disk for large $m$. After at most $M - 1 \le D + s$ steps, the largest remaining eigenvalue must stay bounded. Since $\lambda_\ell \to \infty$, passing to a final subsequence yields a fixed finite set of remaining indices $\mathcal{B} \subset \{0, 1, \dots, N\}$ containing $r$, while every removed index $\nu$ satisfies $\lambda_\nu \to \infty$.
+
+Let
+\[
+g_m(z) := \sum_{\ell \in \mathcal{B}} a_{m,\ell} e_\ell(z)
+\]
+be the sum of the terms of $F_m$ with indices in $\mathcal{B}$, and let $\widetilde{g}_m$ be the polynomial that remains after the last step (omitting intermediate positive scalar normalizations, which do not affect zeros). Because every removed eigenvalue diverges to $\infty$ while each $\lambda_\ell$ ($\ell \in \mathcal{B}$) is fixed, the coefficient of $e_\ell$ has been multiplied in total by
+\[
+\mu_{m,\ell} := \prod_{\text{removed } \nu_m} \left(1 - \frac{\lambda_\ell}{\lambda_{\nu_m}}\right) \longrightarrow 1 \qquad \text{as } m \to \infty \quad (\ell \in \mathcal{B}).
+\]
+(If no step was needed, then $\mathcal{B} = \mathcal{I}_m$, $\mu_{m,\ell} = 1$, and $\widetilde{g}_m = g_m$.)
+
+Normalize $g_m$ by $W_m := \max_{\ell \in \mathcal{B}} |a_{m,\ell}|$. Since $r \in \mathcal{B}$ and $a_{m,r} = 1/\lc(e_r) \neq 0$ is constant, we have $W_m \ge |a_{m,r}| > 0$. Passing to a subsequence, $g_m / W_m$ converges coefficientwise to a nonzero polynomial $g = \sum_{\ell \in \mathcal{B}} \hat{a}_\ell e_\ell$ with $\max_{\ell \in \mathcal{B}} |\hat{a}_\ell| = 1$. We claim that $\deg g \ge r$:
+\begin{itemize}[leftmargin=1.8em]
+\item If $\{W_m\}$ has a bounded subsequence (say $W_m \to W \in (0,\infty)$), then $\hat{a}_r = a_{m,r}/W \neq 0$, so $\deg g \ge r$.
+\item If $W_m \to \infty$, then because $a_{m,\ell}$ is uniformly bounded for all $\ell \le r$ (coming purely from $p_m$), we have $\hat{a}_\ell = \lim_{m\to\infty} a_{m,\ell}/W_m = 0$ for all $\ell \in \mathcal{B}$ with $\ell \le r$. Since $\max_{\ell \in \mathcal{B}} |\hat{a}_\ell| = 1$, some index $\ell \in \mathcal{B}$ with $\ell > r$ has $\hat{a}_\ell \neq 0$, whence $\deg g \ge \ell > r$.
+\end{itemize}
+Since $\mu_{m,\ell} \to 1$ for every $\ell \in \mathcal{B}$, we have
+\[
+\frac{\widetilde{g}_m}{W_m} = \sum_{\ell \in \mathcal{B}} \mu_{m,\ell} \frac{a_{m,\ell}}{W_m} e_\ell \longrightarrow g
+\]
+uniformly on compact subsets of $\mathbb{C}$. Choose a radius $\rho_1 > 0$ so large that all $\deg g \ge r$ zeros of $g$ lie in $\{|z| < \rho_1\}$. Then $g$ has no zeros on $\{|z| = \rho_1\}$, so Rouch\'e's theorem implies that $\widetilde{g}_m / W_m$---and hence $\widetilde{g}_m$---has $\deg g \ge r$ zeros in $\{|z| < \rho_1\}$ for all sufficiently large $m$. But $\widetilde{g}_m$ has at most $r - 1$ zeros there. This contradiction completes the proof.
+\end{proof}
+
+\section{Real zeros of the basis polynomials, and explicit rates}\label{sec:rates}
+
+In this section we prove Theorems~\ref{thm:linear} and~\ref{thm:rate} and Corollary~\ref{cor:support}. Lemma~\ref{lem:cost} bounds the cost of recovering a term from a sum, and Lemma~\ref{lem:step} sets the real zeros of the term against this cost. Terms of low degree need a separate argument, Lemma~\ref{lem:dense}. We begin with Theorem~\ref{thm:rate}, where Lemmas~\ref{lem:cost} and~\ref{lem:step} are enough. Then we prove Theorem~\ref{thm:linear}. The longer estimates for Theorem~\ref{thm:linear}(i) are in Appendix~\ref{sec:estimates}.
+
+\subsection{Projection and added terms}\label{subsec:tools}
+
+Let $\{e_\ell\}$, $T$, $A$, $B_1$ and $\lambda_\ell$ be as in Theorem~\ref{thm:bochner-disk}. For a center $x\in\mathbb C$ and a scale $\rho>0$ we use the coordinate $v=(z-x)/\rho$, in which
+\[
+T=\alpha_2(v)\,\partial_v^2+\alpha_1(v)\,\partial_v,\qquad \alpha_2(v)=\rho^{-2}A(x+\rho v),\quad \alpha_1(v)=\rho^{-1}B_1(x+\rho v).
+\]
+We write $e_\ell(v)$ for $e_\ell(x+\rho v)$. For $N\ge1$ and $0<d\le1$ put
+\begin{equation}\label{eq:theta}
+\Theta=\Theta(N,d)=\frac{2N^2}{d^2}\max_{|v|\le3}|\alpha_2(v)|+\frac{N}{d}\max_{|v|\le3}|\alpha_1(v)|+\lambda_N .
+\end{equation}
+Here $N$ need not be an integer, and $\lambda_N$ is the value of the polynomial $\lambda_\ell$ at $\ell=N$ (Remark~\ref{rem:sign}).
+
+The number $\Theta$ is the cost of one factor $T+\lambda_i$ when we recover a term from a sum.
+
+\begin{lemma}[Recovering one term]\label{lem:cost}
+Let $F=\sum_{i\in\mathcal I}c_ie_i$, where $\mathcal I$ consists of $q+1\ge2$ indices, all at most $N$, and let $q\le N$, $0<d\le1$ and $|v_0|\le2$. Then for every $l\in\mathcal I$
+\[
+|c_le_l(v_0)|\le \Pi_l\max_{|v-v_0|\le qd/N}|F(v)|,\qquad \Pi_l:=\prod_{i\in\mathcal I,\,i\ne l}\frac{\Theta}{|\lambda_i-\lambda_l|}.
+\]
+\end{lemma}
+
+\begin{proof}
+We have $c_le_l=\prod_{i\ne l}\frac{T+\lambda_i}{\lambda_i-\lambda_l}F$. If $g$ is a polynomial and $\sigma\le1$, then by Cauchy's estimates $|(T+\lambda_i)g|$ on $\{|v-v_0|\le\sigma-d/N\}$ is at most $\Theta$ times the maximum of $|g|$ on $\{|v-v_0|\le\sigma\}$. We apply this $q$ times, starting with $\sigma=qd/N$.
+\end{proof}
+
+The next lemma compares this cost with the effect of the real zeros. Its condition (c) says that the real zeros of the added terms outweigh the cost of recovering these terms.
+
+\begin{lemma}[Adding terms]\label{lem:step}
+Let $F$ and $\mathcal I$ be as in Lemma~\ref{lem:cost}, with all $c_i\ne0$. Let $\mathcal G\subset\mathcal I$ be nonempty and put $F^\circ=F-\sum_{l\in\mathcal G}c_le_l$. Let $j\ge1$, $0<\delta\le\frac12$, $0<\varepsilon\le\frac18$, $u\ge1$ and $u+\varepsilon\le2$, and let the $\Pi_l$ be formed with $d=\varepsilon/8$. Suppose that
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item $F^\circ\not\equiv0$ has at least $j$ zeros in $\{|v|<u\}$;
+\item every $e_l$ with $l\in\mathcal G$ has at least $\kappa$ distinct zeros in $\{|v|\le1-\delta\}$;
+\item $\displaystyle |\mathcal G|\,\Bigl(\frac{40e}{\varepsilon}\Bigr)^{j}e^{q}\,\max_{l\in\mathcal G}\Pi_l\;\exp\Bigl(-\frac{\delta}{2-\delta}\,\frac{\varepsilon\kappa}8\Bigr)<1$.
+\end{enumerate}
+Then $F$ has at least $j$ zeros in $\{|v|<u+\varepsilon\}$.
+\end{lemma}
+
+In (c) the number $\max\Pi_l$ is the cost of recovering a term, the last factor is the gain from the real zeros, and the power of $40e/\varepsilon$ allows for zeros of $F$ close to the circle that we use. For $\delta=\frac12$ the last factor is $e^{-\varepsilon\kappa/24}$.
+
+\begin{proof}
+Suppose that $F$ has only $k<j$ zeros $\zeta_1,\dots,\zeta_k$ in $\{|v|<u+\varepsilon\}$. We put $Z(v)=\prod_{i=1}^k(v-\zeta_i)$ and $G=F/Z$, so that $G$ has no zero in $\{|v|<u+\varepsilon\}$. For $l\in\mathcal G$ let $U_l=c_le_l/G$. This function is holomorphic in $\{|v|<u+\varepsilon\}$. We compare two circles.
+
+\emph{The outer circle.} Put $b=u+\frac34\varepsilon$ and let $|v_0|=b$. The polynomial $G$ has at most $N$ zeros, and their distance from $v_0$ is at least $\varepsilon/4=2d$. So for $|v-v_0|\le qd/N$ we have
+\[
+|G(v)|\le\Bigl(1+\frac q{2N}\Bigr)^{N}|G(v_0)|\le e^{q}|G(v_0)|,\qquad |Z(v)|\le5^k ,
+\]
+because $|v|\le3$ and $|\zeta_i|<2$. By Lemma~\ref{lem:cost}, $|U_l|\le5^ke^{q}\Pi_l$ on $\{|v|=b\}$.
+
+By (b), $U_l$ has at least $\kappa$ distinct zeros $w$ with $|w|\le1-\delta$. For such a $w$ the function $b(v-w)/(b^2-\overline wv)$ has modulus $1$ on $\{|v|=b\}$. If $u+\frac14\varepsilon\le a\le u+\frac12\varepsilon$, then its modulus on $\{|v|=a\}$ is at most
+\[
+\frac{a/b+|w|/b}{1+a|w|/b^2}\le1-\frac{\delta}{2-\delta}\Bigl(1-\frac ab\Bigr)\le\exp\Bigl(-\frac{\delta}{2-\delta}\,\frac\varepsilon8\Bigr),
+\]
+because $|w|/b\le1-\delta$, $1\le b\le2$ and $b-a\ge\varepsilon/4$. We divide $U_l$ by all these functions and apply the maximum principle in $\{|v|\le b\}$. This gives
+\[
+|U_l|\le5^ke^{q}\Pi_l\,\exp\Bigl(-\frac{\delta}{2-\delta}\,\frac{\varepsilon\kappa}8\Bigr)\qquad\text{on }\{|v|=a\}.
+\]
+
+\emph{The inner circle.} The mean value of $\log|a-t|$ over an interval of length $\varepsilon/4$ is smallest when $t$ is the midpoint, and then it is $\log(\varepsilon/8)-1$. So there is an $a\in[u+\frac14\varepsilon,u+\frac12\varepsilon]$ with $\sum_{i=1}^k\log\bigl|a-|\zeta_i|\bigr|\ge k(\log(\varepsilon/8)-1)$. On the circle $\{|v|=a\}$ this gives $|Z|\ge(\varepsilon/8e)^k$. By (c) we have $\sum_{l\in\mathcal G}|U_l|<|Z|$ there. By Rouch\'e's theorem $F^\circ/G=Z-\sum_{l\in\mathcal G}U_l$ has in $\{|v|<a\}$ as many zeros as $Z$, so at most $k$. But $F^\circ$ has at least $j>k$ zeros in $\{|v|<u\}$, and $G$ has no zero there. This is a contradiction.
+\end{proof}
+
+We count real zeros with Sturm's comparison theorem~\cite{Szego1975}: if $y''+Qy=0$ on an open interval $J$, where $Q>\omega^2$ and $y\not\equiv0$ is real, then $y$ has a zero in every open subinterval of length $\pi/\omega$, and so at least $|J|\omega/\pi-1$ zeros in $J$.
+
+\subsection{Proof of Theorem~\ref{thm:rate}}
+
+We use the center $x$ and the scale $\rho=R_0$. On a compact interval $J\subset[x-\frac12R_0,x+\frac12R_0]$ of positive length we have $A>0$. The function $y=e_l\exp(\frac12\int B_1/A)$ satisfies $y''+Q_ly=0$ on $J$ with
+\[
+Q_l=\frac{\lambda_l}{A}-\frac12\Bigl(\frac{B_1}{A}\Bigr)'-\frac14\Bigl(\frac{B_1}{A}\Bigr)^2 .
+\]
+So there is $\gamma>0$ such that $e_l$ has at least $\gamma\sqrt{\lambda_l}-1$ zeros in $J$ for all large $l$.
+
+We take $N_0>D+s$, and we may assume that all $c_a$ are nonzero, since omitting a zero term can only increase $n_1$. If no term is left, there is nothing to prove. We add the terms one after the other in the order of their degrees. When $c_ae_{n_a}$ is added, we apply Lemma~\ref{lem:step} with $\delta=\frac12$, $N=n_a$ and $\mathcal G=\{n_a\}$. There are at most $h:=D+1+s$ terms in the sum, so $q\le h-1$. We have $j\le D$, since $p\not\equiv0$ has at most $D$ zeros. In the following $C_1,C_2,\dots$ do not depend on $p$, on the $c_a$, on the $n_a$ and on the number $L\ge1$ that we choose below. We put
+\[
+\varepsilon_a=L\,\frac{\log n_a}{\sqrt{\lambda_{n_a}}} .
+\]
+By Remark~\ref{rem:sign}, $\lambda_\ell$ is a polynomial in $\ell$ of degree one or two, so $\log n/\sqrt{\lambda_n}$ is decreasing for large $n$ and tends to $0$. If $N_0$ is large enough, depending on $L$, then $\sum_a\varepsilon_a+\varepsilon_1\le\frac18$. Moreover $1/d\le C_1n_a$, and $\Theta\le C_2n_a^{4}$ by \eqref{eq:theta}. The eigenvalue gaps are at least $c$, so $\Pi_l\le(C_3n_a^{4})^{h}$ and the logarithm of the left side of (c) is at most
+\[
+C_4\log n_a-\frac{\varepsilon_a}{24}\bigl(\gamma\sqrt{\lambda_{n_a}}-1\bigr)\le\Bigl(C_4-\frac{L\gamma}{24}\Bigr)\log n_a+1 .
+\]
+We fix $L$ so large that this is negative for all $n_a\ge2$, and then we choose $N_0$. The polynomial $p$ has at least $j$ zeros in $\{|v|\le1\}$ and so in $\{|v|<1+\varepsilon_1\}$. By Lemma~\ref{lem:step}, applied $t$ times, $p+\sum c_ae_{n_a}$ has at least $j$ zeros in $\{|v|<1+\varepsilon_1+\sum_a\varepsilon_a\}$. Since $\varepsilon_1+\sum_a\varepsilon_a\le(s+1)\varepsilon_1$, the theorem holds with $C=(s+1)LR_0$. \qed
+
+\begin{proof}[Proof of Corollary~\ref{cor:support}]
+In each case $\Sigma$ is the closure of $\{t\in\mathbb R:A(t)>0\}$. For (i) we choose $x\in\mathbb R$ with $A(x)>0$ and $|x-a|<\varepsilon/4$ and apply Theorem~\ref{thm:rate} with $R_0=\varepsilon/4$ and $j=\mu$. If $n_1$ is large, the radius there is less than $\varepsilon/2$, and the disk lies in $\{|z-a|<\varepsilon\}$. For (ii) we use that all zeros of $e_n$ lie in $\Sigma$, so that $|e_n|$ has a positive minimum on $\{|z-a|\le\varepsilon\}$. If $|c|$ times this minimum exceeds the maximum of $|p|$ on this disk, then $|c\,e_n|>|p|$ there, and $p+c\,e_n$ has no zero in it.
+\end{proof}
+
+\subsection{Sums without gaps}
+
+The argument with real zeros needs terms of large degree, because a term of low degree has too few zeros. For Theorem~\ref{thm:linear} we therefore treat the low degrees separately, in sums in which all degrees up to $N$ may occur. Let $\{e_\ell\}$ be one of the three classical families, let $w$ be its weight on the interval $\Sigma$, and let $P_j$ be the monic multiple of $e_j$. Let $X_j$ be a random variable on $\Sigma$ whose density is proportional to $A^jw$. By the Rodrigues formula~\cite[\S18.5(ii)]{DLMF} $P_jw$ is a constant multiple of $(A^jw)^{(j)}$. We integrate by parts $j$ times. The boundary terms vanish, and we see that the coefficient of $P_j$ in the expansion of a polynomial $g$ is
+\begin{equation}\label{eq:coefficient}
+\frac{\int gP_jw}{\int P_j^2w}=\frac{1}{j!}\,\mathbb E\bigl[g^{(j)}(X_j)\bigr].
+\end{equation}
+
+\begin{lemma}\label{lem:dense}
+Let $p$ be monic of degree $r\ge1$ with all roots in $\{|z|\le B\}$, let $N\ge r$, and let $F=p+\sum_{r<n\le N}c_ne_n$ with any complex $c_n$. Then $F$ has at least $r$ zeros in $\{|z|<64\,r(r+B+K)N\}$.
+\end{lemma}
+
+The proof is in Appendix~\ref{sec:estimates}. It compares the coefficients of $P_0,\dots,P_r$ in $F$, which are those of $p$, with~\eqref{eq:coefficient}.
+
+\subsection{Proof of Theorem~\ref{thm:linear}}
+
+\emph{Part (i).} We may assume that all $c_a$ are nonzero. Put
+\[
+h=r+s+1,\qquad M=10^5(h+K),\qquad \rho=64\,r(r+B+K)M .
+\]
+These numbers need not be integers. In Lemma~\ref{lem:dense} we take the integer part of $M$. We use the center $0$ and the scale $\rho$. Note that $\rho\ge128M$. By Lemma~\ref{lem:dense}, $p$ together with all added terms of degree at most $M$ has at least $r$ zeros in $\{|v|<1\}$. We add the other terms in groups. For $k=0,1,2,\dots$ let $\mathcal G_k$ be the set of the added degrees in $(2^kM,2^{k+1}M]$. For every nonempty $\mathcal G_k$, in the order of increasing $k$, we apply Lemma~\ref{lem:step} with $j=r$, $\delta=\frac12$, $N=2^{k+1}M$ and $\varepsilon=\varepsilon_k=2^{-k/4}/8$. Since $\sum_k\varepsilon_k<1$, all disks have radius less than $2$. It remains to verify condition (c) of the lemma. We do this in Appendix~\ref{sec:estimates}. The logarithm of the cost of the projection is at most $h(24+\log(M/h)+2k)$, and each $e_l$ with $l>2^kM$ has at least $\frac1{4\pi}2^{k/2}M-1$ zeros in $[-\frac\rho2,\frac\rho2]$. Their effect is larger than the cost, by the choice of $M$.
+
+In the end $p+\sum_ac_ae_{n_a}$ has at least $r$ zeros in $\{|v|<2\}$, that is, in $\{|z|<2\rho\}$. Finally
+\[
+2\rho=1.28\cdot10^7\,r(r+B+K)(r+s+1+K)\le2\cdot10^7\,r(r+B+K)(r+s+K),
+\]
+because $r+s+K\ge2$. This proves (i).
+
+\emph{Part (ii).} As in Fej\'er's example, we use powers that imitate an exponential function, which has no zeros. For $m>r$ let $G_m(z)=(1-z/m)^m$, whose only zero is $z=m$. By \eqref{eq:coefficient} the coefficient of $P_j$ in $G_m$ is
+\[
+g_j=\frac{(-1)^j}{j!}\,\frac{m(m-1)\cdots(m-j+1)}{m^j}\,\mathbb E\Bigl[\Bigl(1-\frac{X_j}m\Bigr)^{m-j}\Bigr]\to\frac{(-1)^j}{j!}\,\mathbb E\bigl[e^{-X_j}\bigr]\qquad(m\to\infty).
+\]
+The limit follows by dominated convergence, since $|1-x/m|^{m-j}$ is at most $e^{|x|}$, and for $x\ge0$ even at most $e^{x/e}$. (If $x>2m$, then $(x/m-1)^{m-j}\le(x/m-1)^m\le e^{(x-m)/e}$, because $\log y\le y/e$.) So for large $m$ the polynomial $p_m=\frac1{g_r}\sum_{j\le r}g_jP_j$ is monic of degree $r$, and it converges as $m\to\infty$. Let $B_0$ be larger than the moduli of all roots of the limit. For all large $m$ the polynomial $G_m/g_r$ is the sum of $p_m$, whose roots lie in $\{|z|\le B_0\}$, and of at most $m-r$ terms of degrees $r+1,\dots,m$, and it has no zero in $\{|z|<m\}$. With $s=m-r$ this is (ii). \qed
+
+\section{Exact constants for large \texorpdfstring{$s$}{s}}\label{sec:exact}
+
+In this section we prove Theorems~\ref{thm:best} and~\ref{thm:powers} and Corollary~\ref{cor:constants}. We first pass from the Hermite polynomials to the powers of $z$. For powers we can remove the terms of high degree one by one, until $s$ has disappeared from the problem. The examples come last.
+
+Let $X$ be a normal random variable with mean $0$ and variance $\frac12$. The generating function $\sum_{n\ge0}H_n(z)t^n/n!=e^{2zt-t^2}$ and $\mathbb E\,e^{2tX}=e^{t^2}$ give
+\begin{equation}\label{eq:mean}
+\mathbb E\,H_n(z+X)=(2z)^n .
+\end{equation}
+For $P=\sum_{j=0}^rb_jH_j$ we put $p_j=2^jb_j$ and $\widetilde P(z)=\mathbb E\,P(z+X)=\sum_{j=0}^rp_jz^j$.
+
+\subsection{From Hermite polynomials to powers}
+
+\begin{lemma}[Taking the mean]\label{lem:average}
+Let $L\ge1$ and $\delta>0$. There is $s_1=s_1(L,\delta)$ with the following property. Let $s\ge s_1$, let $F\not\equiv0$ be a polynomial of degree at most $Ls$, and let $\Gamma$ be a circle whose points have distance at least $\delta s$ from every zero of $F$. Then $\mathbb E\,F(z+X)$ has as many zeros inside $\Gamma$ as $F$.
+\end{lemma}
+
+\begin{proof}
+Let $w_1,\dots,w_N$ be the zeros of $F$, with multiplicity, let $z\in\Gamma$, and put $\beta(z)=F'(z)/F(z)=\sum_i(z-w_i)^{-1}$. Then $|\beta(z)|\le N/(\delta s)\le b:=L/\delta$, and
+\[
+\frac{F(z+X)}{F(z)}=\prod_{i=1}^N\Bigl(1+\frac{X}{z-w_i}\Bigr).
+\]
+The product and $e^{\beta(z)X}$ have modulus at most $e^{b|X|}$. For fixed $X$ they differ by a factor $e^{\eta}$ with $|\eta|\le N X^2/(\delta s)^2\le LX^2/(\delta^2s)$, as soon as $|X|\le\delta s/2$. So $|F(z+X)/F(z)-e^{\beta(z)X}|$ is always at most $2e^{b|X|}$, and at most $e^{b|X|}(e^{LX^2/(\delta^2s)}-1)$ if $|X|\le\delta s/2$. These bounds do not depend on $F$, $\Gamma$ and $z$, and for fixed $X$ the second one tends to $0$ as $s\to\infty$. By dominated convergence
+\[
+\frac{\mathbb E\,F(z+X)}{F(z)}=\mathbb E\,e^{\beta(z)X}+o(1)=e^{\beta(z)^2/4}+o(1)\qquad(s\to\infty),
+\]
+uniformly in $F$, $\Gamma$ and $z$. We have $|e^{\beta(z)^2/4}|\ge e^{-b^2/4}$, and $\beta^2/4$ is a continuous function on $\Gamma$. So for large $s$ the quotient has no zero on $\Gamma$, and its winding number along $\Gamma$ is $0$. The claim follows from the argument principle.
+\end{proof}
+
+We call the polynomials
+\begin{equation}\label{eq:power-sum}
+\widetilde P(z)+\sum_{a=1}^t\gamma_az^{n_a},\qquad t\le s,\quad r<n_1<\dots<n_t,\quad \gamma_1,\dots,\gamma_t\in\mathbb C,
+\end{equation}
+the \emph{power sums} for $P$ and $s$.
+
+\begin{proposition}[Reduction to powers]\label{prop:reduction}
+Let $P$ be a polynomial of degree $r\ge1$, and let $D\subset D'$ be open disks with the same center $\xi\in\mathbb C$ and with radii $\alpha<\alpha'$, where $\alpha>|\xi|$. For every sufficiently large $L$ there is $s_0$ with the following property. Let $s\ge s_0$, let $F$ be a sum \eqref{eq:sum} with at most $r-1$ zeros in $sD'$, and let $F^\circ$ be the sum of the terms of $F$ of degree at most $Ls$. Then $\mathbb E\,F^\circ(z+X)$ is a power sum for $P$ and $s$ with at most $r-1$ zeros in $sD$.
+\end{proposition}
+
+\begin{proof}
+Let $D''$ be the open disk with center $\xi$ and radius $\alpha''=\frac12(\alpha+\alpha')$.
+
+\emph{The terms of high degree.} We claim that $F^\circ$ has at most $r-1$ zeros in $sD''$ if $L>r$ is large enough and $s\ge L$. Suppose that $F^\circ$ has at least $r$ zeros there. We use Section~\ref{subsec:tools} with the center $s\xi$ and the scale $\rho=\alpha''s$. In the coordinate $v$ the disk $sD''$ is $\{|v|<1\}$, and $sD'$ is $\{|v|<\alpha'/\alpha''\}$. Since $|\xi|<\alpha''$, there are $c_1>0$ and $\delta\in(0,\frac12]$ such that the points $z\in\mathbb R$ with $|z|\le c_1s$ satisfy $|v|\le1-\delta$. For $k\ge0$ let $\mathcal G_k$ be the set of the degrees in $(2^kLs,2^{k+1}Ls]$ that occur in $F$ with a nonzero coefficient. For every nonempty $\mathcal G_k$, in the order of increasing $k$, we apply Lemma~\ref{lem:step} with $j=r$, $N=2^{k+1}Ls$ and $\varepsilon=\varepsilon_k=2^{-k/4}\varepsilon_0$, where $\varepsilon_0\le\frac18$ is so small that $1+8\varepsilon_0\le\min(2,\alpha'/\alpha'')$. Since $\sum_k\varepsilon_k<8\varepsilon_0$, it follows that $F$ has at least $r$ zeros in $sD'$, a contradiction.
+
+It remains to verify condition (c) of Lemma~\ref{lem:step}. The constants $C_1,C_2,c_2,c_3>0$ in the following may depend on $r$ and on the disks, but not on $L$, $s$, $k$ and $F$. By \eqref{eq:theta} we have $\Theta\le C_1N(1+N/s^2)/\varepsilon_k^2$. If $s\ge L$, then $N/s^2\le2^{k+1}$. The sums have at most $s+r+1$ terms, and the product of the distances $|i-l|$ from $l$ to $q$ other integers is at least $(q/2e)^q$. So, as in Appendix~\ref{sec:estimates}, the logarithm of the first four factors in (c) is at most $C_2s(1+\log L+k)$. On $0<z<\min(c_1s,\sqrt l)$ we have $2l+1-z^2>l$. By Sturm's theorem $H_l$ has at least $\frac1\pi\min(c_1s\sqrt l,l)-1$ zeros there, and for $l\in\mathcal G_k$ and $s\ge L$ this is at least $c_2\,2^{k/2}Ls-1$. So the last factor in (c) is at most $\exp(1-c_3\,2^{k/4}Ls)$. Since $2^{-k/4}k$ is bounded and $L^{-1}\log L\to0$ as $L\to\infty$, for every large enough $L$ we have $c_3\,2^{k/4}L>C_2(1+\log L+k)+1$ for all $k\ge0$ at once, and (c) holds for every $k$ and every $s\ge L$.
+
+\emph{Taking the mean.} We divide $sD''\setminus sD$ into $r$ concentric annuli of the same width. One of them contains no zero of $F^\circ$. Let $\Gamma$ be the circle in its middle. Its points have distance at least $s(\alpha''-\alpha)/(2r)$ from every zero of $F^\circ$. By Lemma~\ref{lem:average} the polynomial $\mathbb E\,F^\circ(z+X)$ has at most $r-1$ zeros inside $\Gamma$ if $s$ is large, and so at most $r-1$ zeros in $sD$. By~\eqref{eq:mean} it is a power sum, with $\gamma_a=2^{n_a}c_a$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:best}, part (i)}\label{subsec:upper}
+
+For powers we remove the term of the highest degree $N$ by the operator $f\mapsto f-zf'/N$. It multiplies the coefficient of $z^n$ by $1-n/N$. If $g=f-zf'/N$, then $\zeta^{N-1}g(1/\zeta)$ is the derivative of the reversed polynomial $\zeta^Nf(1/\zeta)$, divided by $N$. In this form Fej\'er~\cite{Fejer1908,Fejer1917} and Montel~\cite{Montel1923} removed the terms one by one. The next lemma is a relative of the theorem of Gauss and Lucas, for polynomials that may have a few zeros in the wrong place.
+
+\begin{lemma}[Removing a power]\label{lem:powers}
+Let $D$ be an open disk with $0\in D$, let $0<\eta<1$, and let $k\ge0$ be an integer. There is $N_0$, which depends only on $D$, $\eta$ and $k$, with the following property. Let $N\ge N_0$ and $R>0$, and let $f\not\equiv0$ be a polynomial of degree at most $N$ with at most $k$ zeros in $RD$. Then there is $i\in\{0,\dots,k\}$ such that $f-zf'/N$ has at most $k-i$ zeros in $(1-\eta)^iRD$.
+\end{lemma}
+
+\begin{proof}
+The disks $(1-\eta)^iRD$ decrease as $i$ grows, since $0\in D$. Let $i\ge0$ be the smallest number such that $f$ has no zero in $(1-\eta)^iRD\setminus(1-\eta)^{i+1}RD$. Then $i\le k$. We put $R'=(1-\eta)^iR$. So $f$ has $k'\le k-i$ zeros in $R'D$, and they lie in $(1-\eta)R'D$.
+
+Let $z\in R'D\setminus(1-\frac\eta2)R'D$. The transformation $w\mapsto z/(z-w)$ maps the complement of $R'D$ in $\mathbb C\cup\{\infty\}$ onto a closed disk $V$, and $0\in V$ is the image of $\infty$. Let $\alpha_0$ be the distance of $0$ from the boundary of $D$, and let $\alpha_1$ be the largest modulus of a boundary point. For $w\notin R'D$ we have $|w|\ge\alpha_0R'$ and $|z|\le\alpha_1R'$, so
+\[
+\Bigl|1-\frac z{z-w}\Bigr|=\frac{|w|}{|z-w|}\ge\frac{\alpha_0}{\alpha_0+\alpha_1}=:c_0 .
+\]
+Thus the distance of $1$ from $V$ is at least $c_0$. Now $zf'(z)/f(z)=\sum_wz/(z-w)$, where $w$ runs through the zeros of $f$. For the zeros in $(1-\eta)R'D$ we have $|z-w|\ge\frac12\eta\alpha_0R'$, so their part of the sum has modulus at most $C=2k\alpha_1/(\eta\alpha_0)$. The other zeros, at most $N$ in number, contribute an element of $NV$, because $V$ is convex and contains $0$. So the distance of $zf'(z)/(Nf(z))$ from $V$ is at most $C/N$. For $0\le y\le1$ the same is true of $yzf'(z)/(Nf(z))$, since $yV\subset V$. If $C/N<c_0$, it follows that $yzf'(z)/(Nf(z))\ne1$.
+
+Hence the polynomials $f_y=f-yzf'/N$, $0\le y\le1$, have no zero in $R'D\setminus(1-\frac\eta2)R'D$. The boundary of $(1-\frac\eta4)R'D$ is a circle in this set. By the argument principle for this circle the number of zeros of $f_y$ in $R'D$ does not depend on $y$, and so it is $k'$ for $f_1$. In particular $f_1\not\equiv0$.
+\end{proof}
+
+It is important here that the disk shrinks only when the bound for the number of zeros drops. If the disk had to shrink a little for every removed term, then the total loss would grow with $s$.
+
+The numbers $\sigma$ in Theorem~\ref{thm:best} enter through the coefficient of $v^r$ in $\widetilde P(v)e^{-\tau v}$, which is
+\begin{equation}\label{eq:tau}
+W(\tau)=\sum_{j=0}^r\frac{p_j(-\tau)^{r-j}}{(r-j)!} .
+\end{equation}
+We have $W(0)=p_r\ne0$, and the zeros of $W$ are the numbers $-1/\sigma_j$ with $\sigma_j\ne0$.
+
+\begin{proposition}[Powers]\label{prop:powers}
+Let $D_1,\dots,D_r$ be open disks such that $D_j$ contains $0$ and $\sigma_j$. Then for all large $s$ every power sum for $P$ and $s$ has at least $r$ zeros in at least one of the disks $sD_1,\dots,sD_r$.
+\end{proposition}
+
+\begin{proof}
+Suppose that for arbitrarily large $s$ there is a power sum $F$ that has at most $r-1$ zeros in each of the disks $sD_1,\dots,sD_r$. We choose $\eta\in(0,1)$ such that $D_j':=(1-\eta)^rD_j$ still contains $\sigma_j$ for every $j$, and then an integer $M>2r$ such that Lemma~\ref{lem:powers} holds for each of the disks $D_1,\dots,D_r$, for all $N\ge M$ and all $k\le r-1$. We first let $s\to\infty$ with $M$ fixed, and then $M\to\infty$.
+
+\emph{The number $s$ disappears.} We may assume that every $\gamma_a$ is nonzero. We remove the terms with $n_a>M$ by the operators $f\mapsto f-zf'/n_a$, beginning with the largest degree. These operators do not depend on the disks, so we can follow all $r$ disks at the same time. For each of them we apply Lemma~\ref{lem:powers} at every step. Whenever a disk shrinks by the factor $(1-\eta)^i$, the bound for the number of zeros in it drops by $i$. So each disk shrinks at most by the factor $(1-\eta)^{r-1}$ in total. We arrive at a polynomial
+\[
+F_M(z)=\sum_{j=0}^rp_jm_jz^j+\sum_{r<n\le M}\gamma_n'z^n,\qquad m_j=\prod_{n_a>M}\Bigl(1-\frac j{n_a}\Bigr),
+\]
+with at most $r-1$ zeros in each of the disks $(1-\eta)^{r-1}sD_j$. The $n_a$ are at most $s$ different integers, so
+\[
+m_1\ge\prod_{n=M+1}^{M+s}\Bigl(1-\frac1n\Bigr)=\frac M{M+s}.
+\]
+We put $G_M(v)=F_M(v/m_1)$. For $s\ge(1-\eta)M/\eta$ we have $(1-\eta)^{r-1}sm_1\ge(1-\eta)^rM$. So $G_M$ has degree at most $M$ and at most $r-1$ zeros in each of the disks $MD_j'$. For $j\le r$ the coefficient of $v^j$ in $G_M$ is $p_jm_jm_1^{-j}$, and
+\[
+1\ge\frac{m_j}{m_1^j}=\prod_{n_a>M}\frac{1-j/n_a}{(1-1/n_a)^j}\ge1-C\sum_{n>M}\frac1{n^2}\ge1-\frac CM
+\]
+with a constant $C$ that depends only on $r$.
+
+\emph{The limit $M\to\infty$.} We have found such a polynomial $G_M$ for every large $M$. We fix one of the disks $D_j'$ and write $G_M=A_Mq_ME_M$, where $E_M(v)=\prod(1-v/w)$ over the zeros $w\notin MD_j'$, and where $q_M$ is a polynomial of degree at most $r-1$ whose largest coefficient has modulus~$1$. The set $V_j=\{1/w:w\notin D_j'\}\cup\{0\}$ is a closed disk. There are at most $M$ zeros $w\notin MD_j'$, and the numbers $M/w$ lie in $V_j$. Since $V_j$ is convex and contains $0$, we have $\sum1/w\in V_j$. Moreover $\sum|w|^{-2}=O(1/M)$. So along a subsequence $E_M(v)\to e^{\tau v}$ with $-\tau\in V_j$, and $q_M\to q\not\equiv0$, both uniformly on compact sets. The first $r+1$ coefficients of $G_M$ tend to $p_0,\dots,p_r$. Since $q\not\equiv0$ has degree less than $r$, there is $d<r$ such that the coefficient of $v^d$ in $qe^{\tau v}$ is nonzero. We compare the coefficients of $v^d$ in $G_M=A_Mq_ME_M$ and see that $A_M$ converges to a number $A$. So $G_M\to Aqe^{\tau v}$. In particular
+\[
+\widetilde P(v)\equiv A\,q(v)\,e^{\tau v}\pmod{v^{r+1}},
+\]
+and $A\ne0$ because $p_r\ne0$. Thus $W(\tau)$ is the coefficient of $v^r$ in $Aq$, and this is $0$. If all $\sigma_j$ are $0$, then $W$ is a nonzero constant, and we have a contradiction already.
+
+We can take the same subsequence for all $j$. The limit of $G_M$ is one function, and it determines $\tau$, since $e^{\tau v}$ is a quotient of two polynomials only if $\tau=0$. So $\tau$ does not depend on $j$, and $-\tau$ lies in all the sets $V_1,\dots,V_r$. From $W(\tau)=0$ we get $-\tau=1/\sigma_j$ for some $j$ with $\sigma_j\ne0$. But $1/\sigma_j\in V_j$ means that $\sigma_j\notin D_j'$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:best}{\rm(i)}]
+For every $j$ we choose an open disk $D_j^0$ with the same center as $D_j$ and with a smaller radius that still contains $0$ and $\sigma_j$. There is a number $L$ for which Proposition~\ref{prop:reduction} holds for all the pairs $D_j^0\subset D_j$. Suppose that for arbitrarily large $s$ there is a sum $F$ with at most $r-1$ zeros in each of the disks $sD_1,\dots,sD_r$. Then the power sum $\mathbb E\,F^\circ(z+X)$ has at most $r-1$ zeros in each of the disks $sD_1^0,\dots,sD_r^0$. This contradicts Proposition~\ref{prop:powers}.
+\end{proof}
+
+\subsection{The examples}\label{subsec:lower}
+
+As in the proof of Theorem~\ref{thm:linear}(ii) we use products that imitate an exponential function. Now they may have several zeros.
+
+\begin{lemma}[Examples]\label{lem:examples}
+Let $\sigma\ne0$ be one of the numbers $\sigma_1,\dots,\sigma_r$. Let $w_1,\dots,w_n$ be nonzero complex numbers, and let $\lambda_1,\dots,\lambda_n>0$ with
+\[
+\sum_{i=1}^n\lambda_i\le1\qquad\text{and}\qquad\sum_{i=1}^n\frac{\lambda_i}{w_i}=\frac1\sigma .
+\]
+Then for all large $s$ there is a sum \eqref{eq:sum} whose zeros, except at most $r-1$ of them, are at $n$ points $z_{s,1},\dots,z_{s,n}$ with $z_{s,i}/s\to w_i$ as $s\to\infty$.
+\end{lemma}
+
+\begin{proof}
+Let $m$ be large, let $m_i$ be the integer part of $\lambda_im$, and for $\tau$ close to $-1/\sigma$ let
+\[
+g_{m,\tau}(z)=\prod_{i=1}^n\Bigl(1+\frac{\tau\sigma z}{mw_i}\Bigr)^{m_i} .
+\]
+As $m\to\infty$ we have $\sum_im_i\tau\sigma/(mw_i)\to\tau$, and so $g_{m,\tau}(z)\to e^{\tau z}$, uniformly for bounded $z$ and for $\tau$ close to $-1/\sigma$. Moreover $|g_{m,\tau}(z)|\le e^{C|z|}$ with a constant $C$.
+
+Let $q$ be a polynomial of degree at most $r-1$. By \eqref{eq:mean} the first $r+1$ coefficients of $F=qg_{m,\tau}$ in the Hermite basis are $b_0,\dots,b_r$ if and only if the coefficients of $1,z,\dots,z^r$ in $\mathbb E\,F(z+X)$ are $p_0,\dots,p_r$. By dominated convergence, as $m\to\infty$,
+\[
+\mathbb E\,F(z+X)\to\mathbb E\bigl[q(z+X)e^{\tau(z+X)}\bigr]=e^{\tau^2/4}\,e^{\tau z}\,\hat q(z),\qquad\hat q(z)=\mathbb E\,q\bigl(z+X+\tfrac\tau2\bigr),
+\]
+uniformly for bounded $z$, $q$ and $\tau$. The map $q\mapsto\hat q$ is a bijection of the space of polynomials of degree at most $r-1$, and so is the multiplication by $e^{\tau z}$ modulo $z^r$. The inverse maps are bounded for $\tau$ in a small closed disk around $-1/\sigma$, and the convergence is uniform there. Hence for large $m$ and all these $\tau$ there is exactly one $q=q_{m,\tau}$ for which the coefficients of $1,\dots,z^{r-1}$ in $\mathbb E\,F(z+X)$ are $p_0,\dots,p_{r-1}$. It is an analytic function of $\tau$ and converges as $m\to\infty$, uniformly for $\tau$ close to $-1/\sigma$. In the limit $e^{\tau^2/4}\hat q$ is the part of degree at most $r-1$ of $\widetilde P(z)e^{-\tau z}$, so the coefficient of $z^r$ in $\mathbb E\,F(z+X)$ tends to $p_r-W(\tau)$. The polynomial $W$ is not constant, since $W(0)\ne0$ and $W(-1/\sigma)=0$. By Hurwitz's theorem, also if $-1/\sigma$ is a multiple zero of $W$, there are $\tau_m\to-1/\sigma$ for which this coefficient is equal to $p_r$.
+
+For $\tau=\tau_m$ and $q=q_{m,\tau_m}$ the polynomial $F$ has degree at most $m+r-1$, and its first $r+1$ coefficients are those of $P$. So it is a sum \eqref{eq:sum} for $s=m-1$. Besides the zeros of $q$, at most $r-1$ in number, it has the zeros $-mw_i/(\tau_m\sigma)$, and divided by $s$ they tend to $w_i$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:best}{\rm(ii)}]
+If $0\notin K$, then $P$ itself has no zero in $sK$ for large $s$. Let $0\in K$, and let $\sigma=\sigma_j\ne0$ be as in (ii). The set $Z=\{1/w:w\notin K\}$ is open. We claim that $1/\sigma$ lies in the convex hull of $Z\cup\{0\}$. Otherwise there is a line through $1/\sigma$ with $Z\cup\{0\}$ on one side, that is, there are $\theta\in\mathbb R$ and $p\ge0$ with $\re(e^{i\theta}/\sigma)=p$ and $\re(e^{i\theta}\zeta)\le p$ for all $\zeta\in Z$. Since $Z$ is open, we even have $\re(e^{i\theta}\zeta)<p$ for these $\zeta$. So $K$ contains the set
+\[
+\{0\}\cup\{w\ne0:\re(e^{i\theta}/w)\ge p\} .
+\]
+This is a closed disk if $p>0$ and a closed half-plane if $p=0$, and it contains $0$ and $\sigma$. This contradicts the assumption on $K$, and the claim is proved. Hence $1/\sigma=\sum_i\lambda_i/w_i$ with finitely many $w_i\notin K$, $\lambda_i>0$ and $\sum_i\lambda_i\le1$. Lemma~\ref{lem:examples} gives sums with at most $r-1$ zeros besides the points $z_{s,i}$. Since $K$ is closed, $z_{s,i}\notin sK$ for large $s$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:constants}]
+Part (ii) follows from Theorem~\ref{thm:best} for disks with center $0$. For (i) we first show that for every $\sigma=a+ib$ with real $a,b$ the strip $\{|\im z|\le\eta(\sigma)\}$ contains a closed disk with $0$ and $\sigma$ in it. For $\sigma=0$ this disk is a point. If $|b|<|a|$, we take the disk with center $c=|\sigma|^2/(2a)$ and radius $|c|=\eta(\sigma)$. It contains $\sigma$, since $|\sigma-c|^2=|\sigma|^2-2ac+c^2=c^2$. If $|b|\ge|a|$ and $b\ne0$, we take the center $a+i\frac{b^2-a^2}{2b}$ and the radius $\frac{|\sigma|^2}{2|b|}$. Then $0$ and $\sigma$ lie on the boundary, and the imaginary parts of the points of the disk lie between $b$ and $-a^2/b$. Now let $h>\max_j\eta(\sigma_j)$. Slightly larger open disks lie in $\{|\im z|<h\}$, and Theorem~\ref{thm:best}(i) gives $h_s(P)\le hs$ for all large $s$.
+
+The lower bound is trivial if all $\sigma_j$ are $0$. Otherwise let $\sigma=a+ib\ne0$ be one of them. If $|b|\ge|a|$, we apply Lemma~\ref{lem:examples} with $n=1$, $w_1=\sigma$ and $\lambda_1=1$. If $|b|<|a|$, we take $c=|\sigma|^2/(2a)$ and
+\[
+w_1=c(1+i),\quad w_2=c(1-i),\quad\lambda_1=\frac12\Bigl(1+\frac ba\Bigr),\quad\lambda_2=\frac12\Bigl(1-\frac ba\Bigr).
+\]
+Then $\lambda_1,\lambda_2>0$, $\lambda_1+\lambda_2=1$ and
+\[
+\frac{\lambda_1}{w_1}+\frac{\lambda_2}{w_2}=\frac{\lambda_1(1-i)+\lambda_2(1+i)}{2c}=\frac{1-ib/a}{2c}=\frac{a-ib}{|\sigma|^2}=\frac1\sigma .
+\]
+In both cases $|\im w_i|=\eta(\sigma)$. So for every $h<\eta(\sigma)$ and all large $s$ there is a sum with at most $r-1$ zeros in the strip $\{|\im z|\le hs\}$, and $h_s(P)\ge hs$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:powers}]
+We use the proofs of Theorem~\ref{thm:best} and Corollary~\ref{cor:constants} with $p_j=a_j$ and $\widetilde P=P$. Part (i) of Theorem~\ref{thm:best} is then Proposition~\ref{prop:powers}. For the examples we take $X=0$, so that $\mathbb E\,F(z+X)=F(z)$. The limit in the proof of Lemma~\ref{lem:examples} is $e^{\tau z}q(z)$, and the rest of the proof does not change.
+\end{proof}
+
+For $P(z)=1+2z$ and small $s$ the powers $(z-c)^d$ with $2\le d\le s+1$ are better examples: for $s\le22$ they leave, numerically, a wider strip without zeros than the products described below. If the complex number $c$ is chosen such that $\mathbb E[(1-X)(X-c)^d]=0$, then the coefficients of $H_0$ and $H_1$ in $(z-c)^d$ agree, as in $P=H_0+H_1$. They are not $0$, since by the recursion for the moments $\mathbb E[(X-c)^j]$ two consecutive moments cannot both vanish. So a multiple of this power is a sum for $P$ and $s$. The height of its only zero is $|\im c|$. The largest of these heights is of order $\sqrt d$. Indeed, by the same recursion the possible numbers $c$ are the eigenvalues of the $d\times d$ matrix $iJ-\frac d2E$, where $J$ is symmetric and tridiagonal with zeros on the diagonal and the entries $\sqrt{j/2}$, $1\le j<d$, next to it, and where the only nonzero entry of $E$ is a $1$ in the last place of the diagonal. So $|\im c|\le\|J\|\le\sqrt{2d}$. The squares of the eigenvalues have the sum $\frac{d^2}4-\frac{d(d-1)}2$, hence the squares of the $d$ heights have at least the sum $\frac{d^2}4-\frac d2$, and the largest height is at least $\sqrt{\frac d4-\frac12}$. For $s\ge2$ the red curve in Figure~\ref{fig:growth} is the maximum of these heights and of those that we get from the products $g_{m,\tau}$ in the proof of Lemma~\ref{lem:examples} with $w_{1,2}=-\frac14(1\pm i)$, $\lambda_1=\lambda_2=\frac12$ and even $m\le s+1$. For each $m$ we computed numerically all zeros $\tau$ of the polynomial $\mathbb E[(1-X)g_{m,\tau}(X)]$ for which the coefficients of $H_0$ and $H_1$ in $g_{m,\tau}$ are not $0$. Then they are equal, and a multiple of $g_{m,\tau}$ is a sum for $P$ and $s$. We took the $\tau$ with the widest strip without zeros. At $s=2$ the power $(z-c)^3$ attains the sharp value $h_2$. At $s=1$ the curve starts at Schmeisser's sharp value $h_1$.
+
+In both examples of Figure~\ref{fig:regions} the polynomial $P$ is monic and has the zeros $0.9+0.8i$, $-1+0.5i$ and $-0.2-1.1i$. With $\psi_\ell$ as in Figure~\ref{fig:cancellation}, the added terms are $(0.0008+0.0009i)\psi_{24}$ in~(a), and $0.8\psi_9$, $-0.9i\psi_{16}$ and $(0.6+0.6i)\psi_{25}$ in~(c).
+
+\section{Discussion}\label{sec:open}
+
+Specht's question has a positive answer for the Hermite polynomials because they satisfy a differential equation of second order whose eigenvalues stay apart. This limits how much a few terms can cancel. Schmeisser's polynomials $u_n$ have only real zeros, too, but there the cancellation is not limited in this way.
+
+If $P$ is not a multiple of $H_r$, then for large $s$ Corollary~\ref{cor:constants} gives to leading order the half-width of the smallest strip and the radius of the smallest disk around $0$. Sums with added degrees up to $r+s$ show that to this order smaller ones are not enough. For $1+2z$ and small $s$ the half-width $h_s$ is larger than $s/4$. Sums with all zeros at one point already give a half-width of order $\sqrt s$ (end of Section~\ref{sec:exact}), and numerically this is larger than $s/4$ until $s$ is about $25$. For the Laguerre and Jacobi polynomials linear growth is enough, and for a radius that serves all $P$ of degree $r$ with zeros in a given large disk it is necessary (Theorem~\ref{thm:linear}), but this paper does not give the best constants.
+
+Theorem~\ref{thm:best} describes the regions by $r$ numbers $\sigma_1,\dots,\sigma_r$. For the Jacobi polynomials $r$ such numbers are not enough in general, as an example shows. We take the Legendre polynomials and $P(z)=z$ and let $c=i\cot\frac\pi{s+2}$ or $c=-i\cot\frac\pi{s+2}$. Then $(1-c)^{s+2}=(-1-c)^{s+2}$. So the integral of $(x-c)^{s+1}$ over $[-1,1]$ is $0$, while the integral of $x(x-c)^{s+1}$ is $2(1-c)^{s+2}/(s+3)\ne0$. Hence a multiple of $(z-c)^{s+1}$ is a sum of $P$ and at most $s$ multiples of Legendre polynomials of higher degree, and its only zero is $c$. As $s\to\infty$, the two numbers $c/s$ tend to $i/\pi$ and $-i/\pi$, and no single number $\sigma_1$ describes both. In particular, the radius of the disk has to be at least $\cot\frac\pi{s+2}$, which is about $s/\pi$ for large $s$, while for the Hermite polynomials and this $P$ it is small compared with $s$.
+
+\begin{question}\label{q:constants}
+What takes the place of Theorem~\ref{thm:best} for the Laguerre polynomials?
+\end{question}
+
+\begin{conjecture}\label{q:h3}
+Let $P(z)=1+2z$ and $s\ge2$. Then $h_s$ does not change if only the added degrees $2,\dots,s+1$ are allowed. Moreover, $h_3=1.34004098\ldots$, which is the height of the zero of a power $(z-c)^4$.
+\end{conjecture}
+
+The first statement is true for $s=2$, with $h_2=0.90366974\ldots$ and a power $(z-c)^3$~\cite{Goel2026}. It is false for $s=1$, since the best value $h_1=0.52891952\ldots$ belongs to the degree $n=3$~\cite{Schmeisser1971}, and $n=2$ gives only $\frac12$. We searched numerically for $3\le s\le6$ over all sets of $s$ added degrees up to $8$. The unknowns were the zeros themselves, so that multiple zeros cause no difficulty, and from many random starting points a local method maximized the smallest $|\im z|$. This is no proof, but we found no larger half-width than the one that a power $(z-c)^{s+1}$ gives. For large $s$ the conjecture agrees with Corollary~\ref{cor:constants}, since sums with added degrees up to $s+1$ reach the limit.
+
+We can ask Specht's question for other orthogonal polynomials, for example for those that belong to the weight $e^{-x^4}$ on $\mathbb R$ and are named after Freud. They satisfy no differential equation of the form $Te_\ell=-\lambda_\ell e_\ell$, and by Schmeisser's example their real zeros alone are not enough for a proof. Still, we expect that in this case, too, at least $r$ zeros of every sum lie in a disk whose radius is linear in $s$.
+
+\section*{Acknowledgments}
+We thank Prof.\ Gerhard Schmeisser for bringing Wilhelm Specht's 1965 problem to our attention and for helpful historical correspondence.
+
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+
+
+\appendix
+
+\section{Another proof of Theorem~\ref{thm:hermite-local}}\label{sec:hermite-local}
+
+The following proof of Theorem~\ref{thm:hermite-local} removes the added terms one by one, on slightly smaller concentric disks. It is independent of Section~\ref{sec:rates} and does not count the zeros of the $H_\ell$, but it gives no rate. It first appeared, with the proof in Section~\ref{sec:bochner-proof}, in~\cite{Goel2026records}.
+
+\subsection{Estimates for the Hermite polynomials}\label{subsec:hermite-lemmas}
+
+For each integer $\ell \ge 0$, define
+\[
+h_\ell(z) := \frac{H_\ell(z)}{\sqrt{2^\ell \ell!}}, \qquad
+k_\ell := \sqrt{2\ell + 1}, \qquad
+y_\ell(z) := e^{-z^2/2} h_\ell(z),
+\]
+and $R_\ell := \bigl(y_\ell(0)^2 + y_\ell'(0)^2 / k_\ell^2\bigr)^{1/2}$. From $H_\ell'' - 2z H_\ell' + 2\ell H_\ell = 0$, a direct calculation gives the harmonic oscillator equation
+\begin{equation}\label{eq:oscillator}
+y_\ell''(z) + (k_\ell^2 - z^2) y_\ell(z) = 0.
+\end{equation}
+Since $y_\ell$ is a nontrivial real solution of~\eqref{eq:oscillator}, $(y_\ell(0), y_\ell'(0)) \neq (0,0)$ and hence $R_\ell > 0$. Define the normalized Hermite polynomial $\phi_\ell(z) := h_\ell(z) / R_\ell = e^{z^2/2} y_\ell(z) / R_\ell$.
+
+\begin{lemma}[Size of $\phi_\ell$]\label{lem:hermite-osc}
+For every $\ell \ge 0$, there exist real numbers $U_\ell, V_\ell$ with $U_\ell^2 + V_\ell^2 = 1$ such that on every compact disk $\{|z| \le \rho\}$ ($\rho > 0$),
+\begin{equation}\label{eq:phi-asymp}
+\phi_\ell(z) = e^{z^2/2}\bigl(U_\ell \cos(k_\ell z) + V_\ell \sin(k_\ell z) + E_\ell(z)\bigr),
+\qquad |E_\ell(z)| \le \frac{C_\rho}{k_\ell} e^{k_\ell |\im z|},
+\end{equation}
+where $C_\rho > 0$ depends only on $\rho$. Consequently:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item On every compact set $Q \subset \mathbb{C}$, there is $C_Q > 0$ such that $|\phi_\ell(z)| \le C_Q e^{k_\ell |\im z|}$ for all $\ell \ge 0$ and $z \in Q$.
+\item For every nondegenerate compact real interval $I = [a,b]$ ($a < b$), there exists $\eta_I > 0$ independent of $\ell$ such that $\sup_{t \in I} |\phi_\ell(t)| \ge \eta_I$ for all $\ell \ge 0$.
+\item For every fixed $z \in \mathbb{C}$ with $\im z > 0$,
+\begin{equation}\label{eq:upper-half-growth}
+\lim_{\ell \to \infty} \frac{\log |\phi_\ell(z)|}{k_\ell} = \im z.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Set $\tilde{y}_\ell(z) := y_\ell(z)/R_\ell = e^{-z^2/2} \phi_\ell(z)$, $U_\ell := y_\ell(0)/R_\ell$, and $V_\ell := y_\ell'(0)/(k_\ell R_\ell)$, so $U_\ell^2 + V_\ell^2 = 1$. By variation of parameters for~\eqref{eq:oscillator}, $\tilde{y}_\ell$ satisfies the Volterra integral equation
+\begin{equation}\label{eq:volterra}
+\tilde{y}_\ell(z) = U_\ell \cos(k_\ell z) + V_\ell \sin(k_\ell z)
++ \frac{1}{k_\ell} \int_0^z \sin\bigl(k_\ell(z - w)\bigr)\, w^2 \tilde{y}_\ell(w)\, dw
+\end{equation}
+integrated along the straight line segment $w(\tau) = \tau z$ ($\tau \in [0,1]$). On $\{|z| \le \rho\}$, we have $|\im(z - \tau z)| + |\im(\tau z)| = (1-\tau)|\im z| + \tau |\im z| = |\im z|$, and $|\cos \zeta|, |\sin \zeta| \le e^{|\im \zeta|}$ for all $\zeta \in \mathbb{C}$. Putting $W_\ell(\tau) := e^{-k_\ell |\im(\tau z)|} |\tilde{y}_\ell(\tau z)|$, equation~\eqref{eq:volterra} implies
+\[
+W_\ell(\tau) \le (|U_\ell| + |V_\ell|) + \frac{\rho^3}{k_\ell} \int_0^\tau W_\ell(\sigma)\, d\sigma
+\le \sqrt{2} + \frac{\rho^3}{k_\ell} \int_0^\tau W_\ell(\sigma)\, d\sigma \qquad (\tau \in [0,1]).
+\]
+Gr\"onwall's inequality gives $W_\ell(\tau) \le \sqrt{2} e^{\rho^3 / k_\ell} \le \sqrt{2} e^{\rho^3}$ (since $k_\ell \ge 1$). Substituting this bound back into the integral in~\eqref{eq:volterra} yields~\eqref{eq:phi-asymp} with $C_\rho = \sqrt{2}\,\rho^3 e^{\rho^3}$.
+
+Part~(i) follows immediately from~\eqref{eq:phi-asymp}. For~(ii), write $U_\ell \cos(k_\ell t) + V_\ell \sin(k_\ell t) = \cos(k_\ell t - \theta_\ell)$ with $\theta_\ell \in \mathbb{R}$. Once $k_\ell (b - a) \ge \pi$, the phase $k_\ell t - \theta_\ell$ traverses an interval of length at least $\pi$ on $I$, so $|\cos(k_\ell t_* - \theta_\ell)| = 1$ at some $t_* \in I$. Since $|E_\ell(t_*)| \le C_\rho / k_\ell \to 0$ (where $I \subset [-\rho,\rho]$), we obtain $|\phi_\ell(t_*)| \ge \frac{1}{2} e^{t_*^2/2} \ge \frac{1}{2}$ for all $\ell \ge \ell_0(I)$. Each of the finitely many remaining nonzero polynomials $\phi_0,\dots,\phi_{\ell_0(I)-1}$ has strictly positive supremum on $I$, giving~(ii).
+
+For~(iii), write $U_\ell \cos(k_\ell z) + V_\ell \sin(k_\ell z) = \frac{1}{2} e^{i(k_\ell z - \theta_\ell)} + \frac{1}{2} e^{-i(k_\ell z - \theta_\ell)}$. When $\im z > 0$, we have $|e^{-i(k_\ell z - \theta_\ell)}| = e^{k_\ell \im z}$ whereas $|e^{i(k_\ell z - \theta_\ell)}| = e^{-k_\ell \im z} \to 0$ and $|E_\ell(z)| \le (C_{|z|}/k_\ell) e^{k_\ell \im z}$. Thus $|\phi_\ell(z)| = |e^{z^2/2}| e^{k_\ell \im z} \bigl(\frac{1}{2} + O(k_\ell^{-1})\bigr)$, which gives~\eqref{eq:upper-half-growth}.
+\end{proof}
+
+\begin{lemma}[Recovering one term]\label{lem:hermite-proj}
+Let $f = \sum_{\ell \in \mathcal{J}} b_\ell \phi_\ell$ with $|\mathcal{J}| \le M$ and $m := \max \mathcal{J}$. With $T = \frac{d^2}{dz^2} - 2z \frac{d}{dz}$, for every $\ell \in \mathcal{J}$ we have
+\[
+b_\ell \phi_\ell = \prod_{\substack{q \in \mathcal{J} \\ q \neq \ell}} \frac{T + 2q I}{2q - 2\ell}\, f.
+\]
+Consequently, for every compact $Q \subset \mathbb{C}$ and every $\varepsilon > 0$, there exists $C = C(Q, \varepsilon, M) > 0$ such that
+\begin{equation}\label{eq:hermite-proj-bound}
+|b_\ell \phi_\ell(z)| \le C (1 + m)^{M-1} \sup_{|w - z| \le \varepsilon} |f(w)| \qquad (z \in Q,\; \ell \in \mathcal{J}),
+\end{equation}
+and moreover $|b_\ell \phi_\ell(\bar{z})| = |b_\ell \phi_\ell(z)|$ for all $z \in \mathbb{C}$.
+\end{lemma}
+
+\begin{proof}
+Since $T \phi_\ell = -2\ell \phi_\ell$, the operator identity is immediate. Every denominator satisfies $|2q - 2\ell| \ge 2$, and expanding the product of $|\mathcal{J}| - 1 \le M - 1$ factors yields a differential operator of order at most $2(M-1)$ whose coefficients on $Q$ are bounded by $C'(Q,M)(1 + m)^{M-1}$. Cauchy's derivative bounds on $\{|w - z| \le \varepsilon\}$ give~\eqref{eq:hermite-proj-bound}. The reflection equality holds because each $\phi_\ell$ has real coefficients.
+\end{proof}
+
+\subsection{Removing one term}\label{subsec:single-mode}
+
+\begin{lemma}[Removing one term]\label{lem:single-mode}
+Fix $x \in \mathbb{R}$, $R > 0$, and integers $M \ge 1$ and $q \ge 0$, and set $G := \{z \in \mathbb{C} : |z - x| < R\}$. Let $f_i = \sum_{\ell \in \mathcal{J}_i} b_{i,\ell} \phi_\ell$ ($i \ge 1$) be a sequence of nonzero Hermite sums with $|\mathcal{J}_i| \le M$, largest degree $m_i := \max \mathcal{J}_i \to \infty$, and at most $q$ zeros in $G$ (counted with multiplicity). Then for every $0 < R' < R$, after passing to a subsequence, deleting the highest-degree term leaves a polynomial $f_i - b_{i,m_i} \phi_{m_i}$ with at most $q$ zeros in $\{|z - x| < R'\}$ for all sufficiently large $i$.
+\end{lemma}
+
+\begin{proof}
+Rescale each $f_i$ so that $\max_{\ell \in \mathcal{J}_i} |b_{i,\ell}| = 1$ (which does not alter zeros), and set $K_i := k_{m_i} = \sqrt{2m_i + 1} \to \infty$. Passing to a subsequence, we may assume that each $f_i$ has a fixed number $q' \le q$ of zeros in $G$ (counted with multiplicity) whose positions converge in $\overline{G}$ to a finite set $E \subset \overline{G}$. Let $Z_i$ be the monic polynomial of those $q'$ zeros in $G$ ($Z_i \equiv 1$ if $q' = 0$). Then $u_i := K_i^{-1} \log |f_i / Z_i|$ is harmonic on $G$.
+
+\medskip
+\noindent\textbf{Step 1: Convergence to a harmonic function.}
+For any compact subdisk $\{|z - x| \le r_0\} \subset G$, pick $\rho \in (r_0, R)$ such that $\{|z - x| = \rho\} \cap E = \emptyset$. On $\{|z - x| = \rho\}$, $|Z_i|$ is uniformly bounded below by a positive constant $\eta_\rho > 0$ for large $i$, while Lemma~\ref{lem:hermite-osc}(i) and $|b_{i,\ell}| \le 1$ give
+\[
+|f_i(z)| \le \sum_{\ell \in \mathcal{J}_i} |\phi_\ell(z)| \le M C_{x,\rho} e^{K_i |\im z|} \le M C_{x,\rho} e^{K_i \rho}
+\]
+(using $k_\ell \le K_i$ and $|\im z| \le \rho$ since $x \in \mathbb{R}$). Thus $u_i \le \rho + O(K_i^{-1})$ on $\{|z - x| = \rho\}$, hence uniformly bounded above on $\{|z - x| \le r_0\}$ for all sufficiently large $i$ by the maximum principle. Applying Harnack's compactness principle to $C_n - u_i \ge 0$ (for $i \ge i_0(n)$) along a countable exhaustion of $G$ by nested concentric subdisks $\{|z - x| < \rho_n\} \uparrow G$ whose boundaries avoid $E$ and extracting a diagonal subsequence, either $u_i \to -\infty$ locally uniformly on $G$ or $u_i \to u$ locally uniformly on $G$ for a harmonic function $u : G \to \mathbb{R}$.
+
+To exclude $u_i \to -\infty$, choose a nondegenerate compact real interval $I \subset (x - R, x + R)$ and $\varepsilon > 0$ so that the closed $\varepsilon$-neighborhood $I_\varepsilon := \{w \in \mathbb{C} : \dist(w, I) \le \varepsilon\}$ lies inside $G$. On $I_\varepsilon$, $|Z_i(w)| \le (2R)^{q'}$. If $u_i \to -\infty$ uniformly on $I_\varepsilon$, then $\sup_{w \in I_\varepsilon} |f_i(w)| \le e^{-K_i}$ for all sufficiently large $i$. Picking an index $\ell_i \in \mathcal{J}_i$ with $|b_{i,\ell_i}| = 1$, Lemma~\ref{lem:hermite-osc}(ii) and Lemma~\ref{lem:hermite-proj} give
+\[
+\eta_I \le \sup_{t \in I} |\phi_{\ell_i}(t)| = \sup_{t \in I} |b_{i,\ell_i} \phi_{\ell_i}(t)|
+\le C(I, \varepsilon, M) (1 + m_i)^{M-1} e^{-K_i} \longrightarrow 0,
+\]
+a contradiction since $m_i = O(K_i^2)$. Thus $u_i \to u$ locally uniformly on $G$, and hence $K_i^{-1} \log |f_i| \to u$ locally uniformly on $G \setminus E$.
+
+\medskip
+\noindent\textbf{Step 2: The function $u$ vanishes.}
+On $(x - R, x + R) \setminus E$, we have $\im z = 0$, so Lemma~\ref{lem:hermite-osc}(i) gives $|f_i(t)| \le M C_Q$ on any compact $Q \subset (x - R, x + R)$, whence $u(t) \le 0$ off $E$ and therefore on all of $(x - R, x + R)$ by continuity. If $u(x_*) < 0$ at some $x_* \in (x - R, x + R)$, then by continuity there exist $\alpha > 0$, $\delta > 0$, and a nondegenerate compact real interval $I \subset (x - R, x + R)$ containing $x_*$ such that $u \le -2\alpha$ on $I_\delta \subset G$. Since $u_i \to u$ uniformly on $I_\delta$ and $|Z_i| \le (2R)^{q'}$, we get $\sup_{w \in I_\delta} |f_i(w)| \le e^{-\alpha K_i}$ for large $i$, which contradicts Lemma~\ref{lem:hermite-osc}(ii) and Lemma~\ref{lem:hermite-proj} for the term $\ell_i$ with $|b_{i,\ell_i}| = 1$ exactly as in Step~1. Hence $u \equiv 0$ on the real diameter $(x - R, x + R)$.
+
+Next, set $E^* := \{\bar{w} : w \in E\}$ and let $z \in G \setminus (E \cup E^*)$, so both $z$ and $\bar{z}$ belong to $G \setminus E$ (as $x \in \mathbb{R}$), and pick $\varepsilon > 0$ with $\{|w - z| \le \varepsilon\} \subset G \setminus E$. Summing~\eqref{eq:hermite-proj-bound} over $\ell \in \mathcal{J}_i$ and using $|b_{i,\ell}\phi_\ell(\bar{z})| = |b_{i,\ell}\phi_\ell(z)|$ gives
+\[
+|f_i(\bar{z})| \le M C (1 + m_i)^{M-1} \sup_{|w - z| \le \varepsilon} |f_i(w)|.
+\]
+Taking $K_i^{-1}\log$, letting $i \to \infty$ (since $K_i^{-1}\log(1 + m_i) \to 0$), and then letting $\varepsilon \downarrow 0$ yields $u(\bar{z}) \le u(z)$ for all $z \in G \setminus (E \cup E^*)$. Interchanging $z$ and $\bar{z}$ gives $u(\bar{z}) = u(z)$ on $G \setminus (E \cup E^*)$, and continuity extends the symmetry $u(\bar{z}) = u(z)$ to all of $G$.
+
+Because $u$ is harmonic on the real-symmetric disk $G$ and vanishes on the real diameter $(x - R, x + R)$, the Schwarz reflection principle gives $u(\bar{z}) = -u(z)$ on $G$. Combined with $u(\bar{z}) = u(z)$, this forces $u \equiv 0$ on $G$.
+
+\medskip
+\noindent\textbf{Step 3: The top coefficient.}
+Choose radii $R' < \rho < r_1 < R$ such that the circle $\Gamma_\rho := \{|z - x| = \rho\}$ avoids $E$. Since $u \equiv 0$:
+\begin{itemize}[leftmargin=1.8em]
+\item On $\Gamma_\rho \subset G \setminus E$, uniform convergence $K_i^{-1}\log |f_i| \to 0$ gives $\inf_{z \in \Gamma_\rho} |f_i(z)| \ge e^{-o(K_i)}$.
+\item Fixing $z_1 := x + i r_1 \in G$ and $0 < \varepsilon < R - r_1$, uniform convergence $u_i \to 0$ on $\{|w - z_1| \le \varepsilon\} \subset G$ together with $|Z_i| \le (2R)^{q'}$ gives $\sup_{|w - z_1| \le \varepsilon} |f_i(w)| \le e^{o(K_i)}$.
+\end{itemize}
+Applying Lemma~\ref{lem:hermite-proj} at $z_1$ to the term of highest degree $\ell = m_i$ yields
+\[
+|b_{i,m_i}|\, |\phi_{m_i}(z_1)| \le C (1 + m_i)^{M-1} e^{o(K_i)} = e^{o(K_i)}.
+\]
+By Lemma~\ref{lem:hermite-osc}(iii) with $\im z_1 = r_1 > 0$, we have $|\phi_{m_i}(z_1)| = e^{K_i r_1 + o(K_i)}$, and hence
+\[
+|b_{i,m_i}| \le e^{-K_i r_1 + o(K_i)}.
+\]
+On the circle $\Gamma_\rho$, every point satisfies $|\im z| \le \rho$, so Lemma~\ref{lem:hermite-osc}(i) gives $|\phi_{m_i}(z)| \le C_{x,\rho} e^{K_i \rho}$ and therefore
+\[
+\sup_{z \in \Gamma_\rho} |b_{i,m_i} \phi_{m_i}(z)| \le C_{x,\rho} e^{-K_i (r_1 - \rho) + o(K_i)}.
+\]
+Because $r_1 - \rho > 0$ while $\inf_{z \in \Gamma_\rho} |f_i(z)| \ge e^{-o(K_i)}$, we have $|b_{i,m_i} \phi_{m_i}(z)| < |f_i(z)|$ everywhere on $\Gamma_\rho$ for all sufficiently large $i$. By Rouch\'e's theorem, $f_i - b_{i,m_i}\phi_{m_i}$ has the same number of zeros inside $\Gamma_\rho$ as $f_i$, hence at most $q$ zeros in $\{|z - x| < \rho\}$, and a fortiori at most $q$ zeros in $\{|z - x| < R'\}$.
+\end{proof}
+
+\subsection{Completing the proof of Theorem~\ref{thm:hermite-local}}\label{subsec:finish-local}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hermite-local}]
+Suppose for contradiction that Theorem~\ref{thm:hermite-local} fails. Then there exists a sequence
+\[
+F_i(z) = p_i(z) + \sum_{a=1}^{t_i} c_{i,a} H_{n_{i,a}}(z)
+\]
+with $p_i$ monic of degree $r_i \in \{j,\dots,D\}$, all roots of $p_i$ in $\{|z| \le B\}$, at least $j$ roots of $p_i$ in $\{|z - x| \le R_0\}$, $0 \le t_i \le s$, $r_i < n_{i,1} < \dots < n_{i,t_i}$, and $n_{i,1} \to \infty$, such that each $F_i$ has at most $j - 1$ zeros in $\{|z - x| < R_1\}$.
+
+Expand $p_i$ in the normalized Hermite basis $\{\phi_0, \dots, \phi_{r_i}\}$ and express each $c_{i,a} H_{n_{i,a}}$ as $b_{i,n_{i,a}} \phi_{n_{i,a}}$. The total number of terms is at most $M := D + 1 + s$. Passing to a subsequence, we may fix the number $t \in \{0,\dots,s\}$ of nonzero added terms with $n_{i,1} < \dots < n_{i,t}$ and $n_{i,1} \to \infty$. If $t = 0$, then $F_i = p_i$ already has at least $j$ zeros in $\{|z - x| \le R_0\} \subset \{|z - x| < R_1\}$, a contradiction.
+
+If $t \ge 1$, choose strictly decreasing radii
+\[
+R_1 = \rho_0 > \rho_1 > \dots > \rho_t > R_0.
+\]
+Applying Lemma~\ref{lem:single-mode} $t$ times in succession (with $q = j - 1$, removing the degrees $n_{i,t}, n_{i,t-1}, \dots, n_{i,1}$ in decreasing order and passing to a subsequence at each step), we find that for all sufficiently large $i$, the remaining polynomial $p_i$ has at most $j - 1$ zeros in $\{|z - x| < \rho_t\}$. Since $\rho_t > R_0$, this contradicts the assumption that $p_i$ has at least $j$ zeros in $\{|z - x| \le R_0\}$. Taking the maximum of the resulting thresholds over the finitely many choices $1 \le j \le D$ yields a threshold $N_0 = N_0(D, B, s, x, R_0, R_1)$ independent of $j$. (In fact, because Lemma~\ref{lem:single-mode} normalizes only by $\max_\ell |b_{i,\ell}| = 1$, this proof does not use monicity of $p$ or the outer root bound $B$, so $N_0$ is independent of $B$ as well.)
+\end{proof}
+
+\begin{remark}\label{rem:second-hermite}
+Lemma~\ref{lem:single-mode} also gives another proof of the disk for the Hermite polynomials (Corollary~\ref{cor:classical}(i)). It removes the terms whose degrees tend to infinity on nested disks around $0$, and the remaining terms are treated as in Section~\ref{subsec:final-block}.
+\end{remark}
+
+\section{Estimates for Theorem~\ref{thm:linear}}\label{sec:estimates}
+
+\begin{proof}[Proof of Lemma~\ref{lem:dense}]
+Put $c=8r(r+B+K)$ and $f(v)=c^{-r}F(cv)$, $\tilde p(v)=c^{-r}p(cv)$, $\varphi_j(v)=c^{-j}P_j(cv)$. For $g=\sum_ng_nv^n$ and $\tau\ge1$ let $\|g\|_\tau=\sum_n|g_n|\tau^n$ and $\|g\|=\|g\|_1$. A monic polynomial $g$ with roots $\xi_1,\xi_2,\dots$ satisfies $\|g\|\le\prod_i(1+|\xi_i|)\le\exp\sum_i|\xi_i|$. Hence $\|\tilde p\|\le e^{rB/c}\le e^{1/8}$. We also have
+\[
+\|\varphi_j\|\le e^{1/8}\qquad(0\le j\le r),
+\]
+because the moduli of the roots of $P_j$ have a sum of at most $r(r+K)$. Indeed, all zeros of $H_j$ have modulus less than $\sqrt{2j+1}$~\cite[\S18.16(v)]{DLMF}, so this sum is at most $j\sqrt{2j+1}\le j(j+1)$ for the Hermite polynomials, equal to $j(j+\alpha)$ for the Laguerre polynomials, and at most $j$ for the Jacobi polynomials.
+
+Let $\Pi g$ be the part of degree at most $r$ of the expansion of $g$ in the $\varphi_j$, so that $\Pi f=\tilde p$. By \eqref{eq:coefficient} the coefficient of $\varphi_j$ in $g$ is $\mathbb E[g^{(j)}(X_j/c)]/j!$. Let $Y=|X_0|$ for the Hermite polynomials, where all $X_j$ have the same distribution, let $Y=1$ for the Jacobi polynomials, and let $Y$ have the gamma distribution with parameter $r+\alpha+1$ for the Laguerre polynomials, where $X_j$ has the gamma distribution with parameter $j+\alpha+1$. Then $\mathbb E|X_j|^i\le\mathbb E\,Y^i$ for all $i\ge0$ and $j\le r$, and therefore
+\begin{equation}\label{eq:projection-norm}
+\|\Pi g\|\le e^{1/8}\sum_{j\le r}\sum_{n\ge j}|g_n|\binom nj\,\mathbb E\Bigl(\frac Yc\Bigr)^{n-j}\le e^{1/8}\,\mathbb E\,\|g\|_{1+Y/c}.
+\end{equation}
+
+Suppose that $f$ has only $k<r$ zeros in $\{|v|<8N\}$. We write $f=ZG$, where $Z$ is a polynomial of degree $k$ with these zeros and $G(0)=1$. The zeros of $G$ have modulus at least $8N$, and there are at most $N$ of them. So for $\tau=1+Y/c\le e^{Y/c}$ we have
+\[
+\|G-1\|_\tau\le\Bigl(1+\frac{\tau}{8N}\Bigr)^N-1\le e^{\tau/8}-1\le\frac\tau8e^{\tau/8}\le\frac{e^{1/8}}8\,e^{9Y/(8c)},\qquad \|Z\|_\tau\le\tau^k\|Z\|\le e^{(r-1)Y/c}\|Z\| .
+\]
+Since $\Pi Z=Z$ and $r-1+\frac98\le3r$, \eqref{eq:projection-norm} with $g=Z(G-1)$ gives
+\[
+\|\tilde p-Z\|=\|\Pi(Z(G-1))\|\le\frac{e^{1/4}}8\,\mathbb E\bigl[e^{\theta Y}\bigr]\,\|Z\|,\qquad\theta=\frac{3r}{c}=\frac{3}{8(r+B+K)} .
+\]
+The expectation is at most $e^{3/7}$. For the Jacobi polynomials this is clear. For the Hermite polynomials $\theta\le\frac3{16}$ and $\mathbb E[e^{\theta Y}]\le(\mathbb E[e^{Y}])^\theta\le(2e^{1/4})^\theta$. For the Laguerre polynomials $\theta\le\frac18$, and
+\[
+\mathbb E[e^{\theta Y}]=(1-\theta)^{-(r+\alpha+1)}\le\exp\Bigl(\frac{(r+\alpha+1)\theta}{1-\theta}\Bigr)\le e^{3/7}.
+\]
+Since $e^{1/4+3/7}<2$, we obtain $\|\tilde p-Z\|\le\frac14\|Z\|$. So $\|Z\|\le\frac43\|\tilde p\|\le\frac43e^{1/8}$ and $\|\tilde p-Z\|\le\frac13e^{1/8}<1$. But $\tilde p$ is monic of degree $r$ and $\deg Z<r$, so $\|\tilde p-Z\|\ge1$, a contradiction. Hence $f$ has at least $r$ zeros in $\{|v|<8N\}$, and $F$ has at least $r$ zeros in $\{|z|<8cN\}$.
+\end{proof}
+
+\begin{proof}[Verification of condition {\rm(c)} in the proof of Theorem~\ref{thm:linear}{\rm(i)}]
+We use the notation of that proof, so $1\le q<h$, $N=2^{k+1}M$, $\varepsilon_k=2^{-k/4}/8$ and $d=2^{-k/4}/64$.
+
+\emph{The cost.} We claim that for $l\in\mathcal G_k$ and $0\le i\le N$, $i\ne l$,
+\begin{equation}\label{eq:factor}
+\frac{\Theta}{|\lambda_i-\lambda_l|}\le\frac{104\,N(1+N/\rho)}{d^{2}\,|i-l|} .
+\end{equation}
+For the Hermite polynomials $\alpha_2=\rho^{-2}$, $\alpha_1=-2v$ and $\lambda_\ell=2\ell$. For the Laguerre polynomials $\alpha_2=v/\rho$, $\alpha_1=(\alpha+1)/\rho-v$ and $\lambda_\ell=\ell$. In both cases \eqref{eq:factor}, even with $6$ in place of $104$, follows from \eqref{eq:theta} and $K\le\rho$. For the Jacobi polynomials $\alpha_2=\rho^{-2}-v^2$, $\alpha_1=(\beta-\alpha)/\rho-(\alpha+\beta+2)v$ and $\lambda_\ell=\ell(\ell+\alpha+\beta+1)$. So $|\alpha_2|\le10$ and $|\alpha_1|\le4K$ for $|v|\le3$, and $\Theta\le26N^2/d^2$ because $K\le N$. Since $l>N/2\ge2$, we also have $|\lambda_i-\lambda_l|=|i-l|(i+l+\alpha+\beta+1)\ge|i-l|(l-1)\ge\frac N4|i-l|$, and \eqref{eq:factor} follows again.
+
+The product of the distances $|i-l|$ from $l$ to $q$ other integers is at least $\lfloor q/2\rfloor!\,\lceil q/2\rceil!\ge(q/2e)^q$. Since $1+N/\rho\le1+2^k/64\le2^{k+1/32}$, we obtain
+\[
+\Pi_l\le\Bigl(208e\cdot2^{k+1/32}\,\frac{N}{q\,d^{2}}\Bigr)^q .
+\]
+The function $q\log(N/q)$ increases for $q\le N/e$, so $q\log(N/q)\le h\log(N/h)$. With $r\le h$, $|\mathcal G_k|\le h$ and $\log h\le h/e$, the logarithm of the first four factors in (c) is at most $h$ times
+\[
+\frac1e+\log(320e)+1+\log(208e\cdot2^{1/32})+2\log64+\log\frac{2M}h+\Bigl(\frac14+1+1+\frac12\Bigr)k\log2 ,
+\]
+and so at most
+\begin{equation}\label{eq:costs}
+h\Bigl(24+\log\frac Mh+2k\Bigr).
+\end{equation}
+
+\emph{The real zeros.} We claim that every $e_l$ with $l>2^kM$ has at least $\kappa=\frac1{4\pi}2^{k/2}M-1$ zeros in $[-\frac\rho2,\frac\rho2]$. For the Hermite polynomials $y=e^{-z^2/2}H_l$ satisfies $y''+(2l+1-z^2)y=0$. On $(0,\frac12\min(\rho,\sqrt l))$ we have $2l+1-z^2>l$, so there are at least $\frac1{2\pi}\min(\rho\sqrt l,l)-1$ zeros. For the Laguerre polynomials $y=e^{-z/2}z^{(\alpha+1)/2}L^{(\alpha)}_l$ satisfies~\cite[Table~18.8.1]{DLMF}
+\[
+y''+\Bigl(\frac{2l+\alpha+1}{2z}+\frac{1-\alpha^2}{4z^2}-\frac14\Bigr)y=0 .
+\]
+Let $\tau=\min(\rho,l)$, so that $\tau\ge M\ge10^5K$. On $(\tau/4,\tau/2)$ the bracket is at least $2l/\tau-4|1-\alpha^2|/\tau^2-\frac14$. This exceeds $l/\tau$, because $l/\tau\ge1$. So there are at least $\frac1{4\pi}\sqrt{l\tau}-1$ zeros. For the Jacobi polynomials all $l$ zeros lie in $(-1,1)\subset[-\frac\rho2,\frac\rho2]$. The claim follows in each case from $l>2^kM$.
+
+\emph{Comparison.} Let $y=M/h$. Then $y\ge10^5$, and with $h\ge2$ and $2^{k/4}\ge1+0.17k$ we get
+\[
+\frac{\varepsilon_k\kappa}{24h}\ge\frac{2^{k/4}\,y}{768\pi}-\frac1{h}\ge\frac{y}{768\pi}-\frac12+7k .
+\]
+Here $y/(768\pi)-\frac12-\log y$ increases for $y\ge10^5$ and exceeds $29$ at $y=10^5$. So $\varepsilon_k\kappa/24$ is larger than \eqref{eq:costs}, and (c) holds for every group.
+\end{proof}
+
+\begin{thebibliography}{99}
+
+\bibitem{Biernacki1927}
+M.~Biernacki,
+\emph{Sur les \'equations alg\'ebriques contenant des param\`etres arbitraires},
+Bull. Acad. Polon. Sci. Lett. Cl. Sci. Math. Nat. S\'er. A (1927), 541--685.
+
+\bibitem{Bochner1929}
+S.~Bochner,
+\emph{\"Uber Sturm--Liouvillesche Polynomsysteme},
+Math. Z. \textbf{29} (1929), 730--736.
+
+\bibitem{Dieudonne1938}
+J.~Dieudonn\'e,
+\emph{La th\'eorie analytique des polyn\^omes d'une variable (\`a coefficients quelconques)},
+M\'emorial des Sciences Math\'ematiques \textbf{93}, Gauthier-Villars, Paris, 1938.
+
+\bibitem{Fejer1908}
+L.~Fej\'er,
+\emph{\"Uber die Wurzel vom kleinsten absoluten Betrage einer algebraischen Gleichung},
+Math. Ann. \textbf{65} (1908), 413--423.
+
+\bibitem{Fejer1917}
+L.~Fej\'er,
+\emph{\"Uber Kreisgebiete, in denen eine Wurzel einer algebraischen Gleichung liegt},
+Jahresber. Deutsch. Math.-Verein. \textbf{26} (1917), 114--128.
+
+\bibitem{Goel2026}
+D.~Goel,
+\emph{Tur\'an's Hermite strip problem (1967) is resolved: the sharp half-width is $0.90366\ldots$},
+2026, \texttt{hexagon:2611.01106}, \href{https://doi.org/10.5281/zenodo.24547227}{doi:10.5281/zenodo.24547227}
+
+\bibitem{Goel2026records}
+D.~Goel,
+\emph{Proof records for the Hermite strip problem},
+November 25, 2026, \href{https://doi.org/10.5281/zenodo.24547213}{doi:10.5281/zenodo.24547213}
+
+\bibitem{Hayman1967}
+W.~K.~Hayman,
+\emph{Research Problems in Function Theory},
+Athlone Press, London, 1967.
+
+\bibitem{HaymanLingham2019}
+W.~K.~Hayman and E.~F.~Lingham,
+\emph{Research Problems in Function Theory: Fiftieth Anniversary Edition},
+Problem Books in Mathematics, Springer, Cham, 2019, \texttt{arXiv:1809.07200}.
+
+\bibitem{Landau1906}
+E.~Landau,
+\emph{\"Uber den Picardschen Satz},
+Vierteljschr. Naturforsch. Ges. Z\"urich \textbf{51} (1906), 252--318.
+
+\bibitem{MakaiTuran1963}
+E.~Makai and P.~Tur\'an,
+\emph{Hermite expansion and distribution of zeros of polynomials},
+Publ. Math. Inst. Hungar. Acad. Sci. \textbf{8} (1963), 157--163.
+
+\bibitem{Marden1948}
+M.~Marden,
+\emph{A note on lacunary polynomials},
+Bull. Amer. Math. Soc. \textbf{54} (1948), 546--549.
+
+\bibitem{Montel1923}
+P.~Montel,
+\emph{Sur les modules des z\'eros des polyn\^omes},
+Ann. Sci. \'Ecole Norm. Sup. (3) \textbf{40} (1923), 1--34.
+
+\bibitem{DLMF}
+NIST Digital Library of Mathematical Functions,
+Chapter~18: Orthogonal Polynomials,
+\href{https://dlmf.nist.gov/18}{\texttt{dlmf.nist.gov/18}}
+
+\bibitem{RahmanSchmeisser2002}
+Q.~I.~Rahman and G.~Schmeisser,
+\emph{Analytic Theory of Polynomials},
+London Math. Soc. Monogr. (N.S.) \textbf{26}, Oxford University Press, Oxford, 2002.
+
+\bibitem{Romik2019}
+D.~Romik,
+\emph{Orthogonal polynomial expansions for the Riemann xi function},
+2019, \texttt{arXiv:1902.06330}.
+
+\bibitem{Schmeisser1967}
+G.~Schmeisser,
+\emph{Das Landau--Montelsche Problem f\"ur Entwicklungen nach Polynomsystemen},
+Dissertation, Friedrich-Alexander-Universit\"at Erlangen-N\"urnberg, 1967.
+
+\bibitem{Schmeisser1971}
+G.~Schmeisser,
+\emph{Optimale Schranken zu einem Satz \"uber Nullstellen Hermitescher Trinome},
+J. Reine Angew. Math. \textbf{246} (1971), 147--160.
+
+\bibitem{Schmeisser1972}
+G.~Schmeisser,
+\emph{Nullstelleneinschliessungen und Landau--Fej\'er--Montel Problem},
+Studia Sci. Math. Hungar. \textbf{7} (1972), 459--472.
+
+\bibitem{Specht1956}
+W.~Specht,
+\emph{Die Lage der Nullstellen eines Polynoms},
+Math. Nachr. \textbf{15} (1956), 353--374.
+
+\bibitem{Specht1960}
+W.~Specht,
+\emph{Die Lage der Nullstellen eines Polynoms. IV},
+Math. Nachr. \textbf{21} (1960), 201--222.
+
+\bibitem{Szego1975}
+G.~Szeg\H{o},
+\emph{Orthogonal Polynomials}, 4th ed.,
+Amer. Math. Soc. Colloq. Publ. \textbf{23}, Providence, RI, 1975.
+
+\bibitem{Turan1952}
+P.~Tur\'an,
+\emph{Sur l'alg\`ebre fonctionnelle},
+C. R. 1er Congr. Math. Hongrois (1950), Akad\'emiai Kiad\'o, Budapest, 1952, 279--290.
+
+\bibitem{VanVleck1925}
+E.~B.~Van~Vleck,
+\emph{On limits to the absolute values of the roots of a polynomial},
+Bull. Soc. Math. France \textbf{53} (1925), 105--125.
+
+\end{thebibliography}
+
+\end{document}

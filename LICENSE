@@ -1,14 +1,20 @@
-Dual-Scope Repository License
+Mixed-Scope Repository License
 
 1. Manuscript (`paper/`):
    Copyright (C) Dave Goel 2026–now. All rights reserved.
-   The manuscript PDF and LaTeX source are provided for reading, review, and
-   verification; all other rights are reserved.
+   The manuscript PDF, the LaTeX source and the figures under `paper/` are
+   provided for reading, review, and verification; all other rights are reserved.
 
-2. Lean 4 formalization and repository documentation
-   (`lean/` and root documentation):
+2. Earlier public files (`lean/`, published prior to `v3`):
    Copyright (C) Dave Goel 2026–now.
-   Licensed under the Apache License, Version 2.0 (the "License"); you may not
-   use these files except in compliance with the License. You may obtain a copy
-   of the License in `LICENSE-APACHE` or at
-   http://www.apache.org/licenses/LICENSE-2.0
+   Earlier public grants are preserved without retroactive change: files
+   already published under the Apache License, Version 2.0 remain licensed
+   under the Apache License, Version 2.0 (see `LICENSE-APACHE` or
+   http://www.apache.org/licenses/LICENSE-2.0), preserving existing notices
+   and required change statements on adapted files.
+
+3. New files and revised repository documentation (`lean/README.md`, added from
+   `v3` on):
+   Copyright (C) Dave Goel 2026–now. All rights reserved.
+   These new files and documentation are provided for reading, review, and
+   verification; all other rights are reserved.
